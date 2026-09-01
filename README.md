@@ -14,6 +14,9 @@ program.
    courses, labs, certifications, plus ASA-led CSE/JIT supplements.
 3. **[RHLS Consumption & Tracking](docs/rhls-consumption-tracking.md)** — what the subscription provides, the
    tracking data model, KPI definitions, and the reporting cadence.
+4. **[AWS Learning Alignment](docs/aws-learning-alignment.md)** — AWS classes that benefit Red Hat users on
+   hybrid duties (ROSA, RHEL-on-cloud, cloud automation/networking/identity/storage) — a complement to RHLS,
+   never a substitute.
 
 ## Repository map
 

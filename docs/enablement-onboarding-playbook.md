@@ -9,8 +9,10 @@ consuming and tracking that enablement through the Red Hat Learning Subscription
   certification; TAMs own incident/engineering signal that feeds the enablement agenda
 - Inputs: the 211-skill / 10-track skills survey (`survey/`), the RACI, the weekly newsletter's live workstreams,
   and the AAP architecture review (`artifacts/`)
-- Companion documents: [`learning-paths-by-role.md`](learning-paths-by-role.md) (role → path mapping) and
-  [`rhls-consumption-tracking.md`](rhls-consumption-tracking.md) (RHLS mechanics, KPIs, reporting cadence)
+- Companion documents: [`learning-paths-by-role.md`](learning-paths-by-role.md) (role → path mapping),
+  [`rhls-consumption-tracking.md`](rhls-consumption-tracking.md) (RHLS mechanics, KPIs, reporting cadence) and
+  [`aws-learning-alignment.md`](aws-learning-alignment.md) (AWS classes for hybrid duties — complement, not
+  substitute)
 
 ---
 

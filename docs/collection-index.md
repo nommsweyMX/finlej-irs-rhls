@@ -35,4 +35,6 @@ excluded as unrelated to IRS enablement.
 | `docs/learning-paths-by-role.md` | Role & duty → track → RHLS course/lab/cert mapping, with ASA/CSE supplements per track |
 | `docs/rhls-consumption-tracking.md` | RHLS consumption surface, tracking data model, KPI definitions, reporting cadence, privacy framing |
 | `tracking/RHLS_Enablement_Tracker_Template.csv` | One-row-per-learner-per-course tracker template (SharePoint list twin) |
+| `docs/aws-learning-alignment.md` | AWS classes mapped to hybrid duties in the survey (ROSA, RHEL-on-cloud, cloud automation/networking/identity/storage) with assignment rules |
+| `docs/IRS_Enablement_Onboarding_Playbook.pdf` | PDF export of the playbook page (delivery copy) |
 | `governance/IRS_Enablement_RACI.md` | Markdown extraction of the RACI for diff-able reference |
