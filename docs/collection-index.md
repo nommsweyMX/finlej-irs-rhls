@@ -1,0 +1,38 @@
+# Collection Index — IRS Enablement / RHLS Materials
+
+Provenance of everything collected into this repository (2026-09-01). Prior conversation transcripts themselves
+are not exportable from a session; what is collected here are the **work products** those sessions produced
+(published artifacts) plus the **files supplied** for this consolidation.
+
+## Supplied files (uploaded 2026-09-01)
+
+| Item | Location in repo | What it is |
+|---|---|---|
+| IRS_Enablement_RACI.docx | `governance/IRS_Enablement_RACI.docx` (+ extracted `governance/IRS_Enablement_RACI.md`) | Roles & responsibilities matrix v1.1 (11 Jun 2026): Ron Sloan (A) → Brad Scalio ASA (R for JIT/CSE/net-new) → 3 TAMs (incidents/engineering) → RHLS (courseware, VILT, labs, certs); RHLS-vs-ASA value split; TAM force-multiplier note |
+| IRS_Red_Hat_Enablement_Skills_Survey.xlsx | `survey/IRS_Red_Hat_Enablement_Skills_Survey.xlsx` | Fillable 19-sheet survey workbook: profile → role/work context → 10 track sheets (211 skills, 0–5 current/target, gap, need-by, top-5) → priorities & enablement formats → manager validation → summary dashboard → normalized 9_EXPORT → SharePoint build map → lookup lists |
+| IRS_Red_Hat_Skill_Catalog.csv | `survey/IRS_Red_Hat_Skill_Catalog.csv` | 211-row skill catalog (TrackCode A–J, TrackShort, TechnologyArea, Skill, DisplayOrder, Active) for the `RH_Skills_Catalog` SharePoint list |
+| SharePoint_PowerApps_Build_Guide.md | `survey/SharePoint_PowerApps_Build_Guide.md` | Online-survey architecture: SharePoint page + Power Apps canvas app + 4 SharePoint lists + Power Automate email flow; Power Fx patterns; validation rules; wording check ("Red Hat Device Edge or Microsoft" → confirm MicroShift) |
+| IRSRedHatNewsletter20260826.html | `newsletters/2026-08-26_IRS_RedHat_Newsletter.html` | Weekly account newsletter (edition 2026-16): AAP 2.6 prod window, RAAS VMware exit, supply-chain signing, ECP health; **enablement metrics: 68 sessions · 1,047 IRS staff · 16,927 attendee-hours**; events calendar; support-case summary |
+
+## Prior artifacts (published in earlier sessions, collected here)
+
+| Item | Location in repo | Origin | What it is |
+|---|---|---|---|
+| IRS AAP Architecture Review | `artifacts/IRS_AAP_Architecture_Review.html` | Artifact published 2026-08-31 | Evidence-based architecture review & engagement status v1.0: AAP 2.6 on ECP (MCC/TCC), upgrade-recovery arc (case 04496083), backup regression (AAP-83984), F5 front-end review (case 04510629), decision log D1–D6, findings F1–F11, next steps; enablement thread: RHEL 9 skills assessment → AAP/EDA training path |
+| Intelligent Tax Administration | `artifacts/Intelligent_Tax_Administration_Event.html` | Artifact published 2026-08-27 | Red Hat · Four Inc. · Carahsoft virtual event deck + six hands-on labs (RHEL AI, InstructLab, OpenShift AI/KServe/vLLM, RAG, Event-Driven Ansible, trust/compliance); 90/180/270-day adoption path |
+
+Both artifact HTML files are standalone pages (viewer frame-runtime stripped); open directly in a browser.
+Original artifact URLs remain in the owner's claude.ai gallery.
+
+Other artifacts in the gallery (Vallarta Weather, HIVE + CIRRUS RFQ, AWIPS → CIRRUS/HIVE) were reviewed and
+excluded as unrelated to IRS enablement.
+
+## Documents authored for this consolidation (2026-09-01)
+
+| Item | Purpose |
+|---|---|
+| `docs/enablement-onboarding-playbook.md` | The stepwise onboarding approach (Phases 0–6): governance → survey → gap/cohorts → RHLS onboarding → consumption → tracking → reinforcement loop |
+| `docs/learning-paths-by-role.md` | Role & duty → track → RHLS course/lab/cert mapping, with ASA/CSE supplements per track |
+| `docs/rhls-consumption-tracking.md` | RHLS consumption surface, tracking data model, KPI definitions, reporting cadence, privacy framing |
+| `tracking/RHLS_Enablement_Tracker_Template.csv` | One-row-per-learner-per-course tracker template (SharePoint list twin) |
+| `governance/IRS_Enablement_RACI.md` | Markdown extraction of the RACI for diff-able reference |
