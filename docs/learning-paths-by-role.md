@@ -121,12 +121,14 @@ admission-policy rollout to tenant pipelines, PQC readiness (pre-catalog).
 |---|---|
 | Foundation | AI/ML and generative-AI overview content in RHLS |
 | Practitioner | OpenShift AI course (e.g. AI267 — developing/deploying AI/ML on OpenShift AI; verify current code) |
-| Advanced | Model serving (KServe/vLLM), pipelines, RAG patterns; RHEL AI / InstructLab content as it lands |
+| Advanced | Model serving (KServe/vLLM), pipelines, RAG patterns; RHEL AI / synthetic data generation (SDG) content as it lands — InstructLab is deprecated; SDG is the current model-customization approach |
 
 *ASA/CSE supplements:* the six-lab **Intelligent Tax Administration** package
-(`artifacts/Intelligent_Tax_Administration_Event.html`) — RHEL AI serving inside the boundary, InstructLab
-taxonomy tuning, KServe/vLLM autoscaling, RAG with citations, EDA remediation, trust/compliance (signature
-verification, FIPS, drift) — plus model/dataset quarantine-broker ingestion per the RAAS engagement guardrails.
+(`artifacts/Intelligent_Tax_Administration_Event.html`) — RHEL AI serving inside the boundary, taxonomy tuning
+with synthetic data generation (SDG — the deck's Lab 02 still shows the deprecated InstructLab `ilab` flow and
+needs updating before reuse), KServe/vLLM autoscaling, RAG with citations, EDA remediation, trust/compliance
+(signature verification, FIPS, drift) — plus model/dataset quarantine-broker ingestion per the RAAS engagement
+guardrails.
 
 ### Track J — ARCH_OPS (architecture, operations, technical leadership)
 

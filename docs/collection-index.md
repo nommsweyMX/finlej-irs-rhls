@@ -19,7 +19,7 @@ are not exportable from a session; what is collected here are the **work product
 | Item | Location in repo | Origin | What it is |
 |---|---|---|---|
 | IRS AAP Architecture Review | `artifacts/IRS_AAP_Architecture_Review.html` | Artifact published 2026-08-31 | Evidence-based architecture review & engagement status v1.0: AAP 2.6 on ECP (MCC/TCC), upgrade-recovery arc (case 04496083), backup regression (AAP-83984), F5 front-end review (case 04510629), decision log D1–D6, findings F1–F11, next steps; enablement thread: RHEL 9 skills assessment → AAP/EDA training path |
-| Intelligent Tax Administration | `artifacts/Intelligent_Tax_Administration_Event.html` | Artifact published 2026-08-27 | Red Hat · Four Inc. · Carahsoft virtual event deck + six hands-on labs (RHEL AI, InstructLab, OpenShift AI/KServe/vLLM, RAG, Event-Driven Ansible, trust/compliance); 90/180/270-day adoption path |
+| Intelligent Tax Administration | `artifacts/Intelligent_Tax_Administration_Event.html` | Artifact published 2026-08-27 | Red Hat · Four Inc. · Carahsoft virtual event deck + six hands-on labs (RHEL AI, model tuning, OpenShift AI/KServe/vLLM, RAG, Event-Driven Ansible, trust/compliance); 90/180/270-day adoption path. **Known staleness:** Lab 02 and related commands use the deprecated InstructLab (`ilab`) flow — Red Hat's current approach is synthetic data generation (SDG); those labs need rework before the deck is reused |
 
 Both artifact HTML files are standalone pages (viewer frame-runtime stripped); open directly in a browser.
 Original artifact URLs remain in the owner's claude.ai gallery.
