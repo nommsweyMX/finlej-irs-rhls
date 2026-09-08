@@ -1,0 +1,212 @@
+﻿TrackCode,TrackShort,TechnologyArea,Skill,DisplayOrder,Active
+A,RHEL,Red Hat Enterprise Linux,Linux command line and shell usage,1,TRUE
+A,RHEL,Red Hat Enterprise Linux,RHEL installation and initial configuration,2,TRUE
+A,RHEL,Red Hat Enterprise Linux,Package and repository management,3,TRUE
+A,RHEL,Red Hat Enterprise Linux,"User, group, sudo, and permission management",4,TRUE
+A,RHEL,Red Hat Enterprise Linux,Services and systemd,5,TRUE
+A,RHEL,Red Hat Enterprise Linux,Process and resource management,6,TRUE
+A,RHEL,Red Hat Enterprise Linux,"Filesystems, LVM, and storage administration",7,TRUE
+A,RHEL,Red Hat Enterprise Linux,Network configuration and troubleshooting,8,TRUE
+A,RHEL,Red Hat Enterprise Linux,Firewall configuration,9,TRUE
+A,RHEL,Red Hat Enterprise Linux,SELinux administration and troubleshooting,10,TRUE
+A,RHEL,Red Hat Enterprise Linux,System security and hardening,11,TRUE
+A,RHEL,Red Hat Enterprise Linux,Logging and journal analysis,12,TRUE
+A,RHEL,Red Hat Enterprise Linux,Patch and update management,13,TRUE
+A,RHEL,Red Hat Enterprise Linux,RHEL lifecycle and upgrade planning,14,TRUE
+A,RHEL,Red Hat Enterprise Linux,Red Hat Satellite administration,15,TRUE
+A,RHEL,Red Hat Enterprise Linux,Fleet management and system insights,16,TRUE
+A,RHEL,Red Hat Enterprise Linux,Performance monitoring and tuning,17,TRUE
+A,RHEL,Red Hat Enterprise Linux,Diagnostics and advanced troubleshooting,18,TRUE
+A,RHEL,Red Hat Enterprise Linux,High-availability clustering,19,TRUE
+A,RHEL,Red Hat Enterprise Linux,"Backup, recovery, and disaster recovery",20,TRUE
+A,RHEL,Red Hat Enterprise Linux,RHEL operation in public-cloud environments,21,TRUE
+A,RHEL,Red Hat Enterprise Linux,RHEL for SAP or other specialized workloads,22,TRUE
+B,ANSIBLE,Red Hat Ansible Automation Platform,YAML and Ansible syntax,1,TRUE
+B,ANSIBLE,Red Hat Ansible Automation Platform,Inventory management,2,TRUE
+B,ANSIBLE,Red Hat Ansible Automation Platform,Ad hoc commands,3,TRUE
+B,ANSIBLE,Red Hat Ansible Automation Platform,Playbooks and task design,4,TRUE
+B,ANSIBLE,Red Hat Ansible Automation Platform,Modules and plugins,5,TRUE
+B,ANSIBLE,Red Hat Ansible Automation Platform,"Variables, facts, and conditionals",6,TRUE
+B,ANSIBLE,Red Hat Ansible Automation Platform,Jinja templates,7,TRUE
+B,ANSIBLE,Red Hat Ansible Automation Platform,Ansible Vault and secret handling,8,TRUE
+B,ANSIBLE,Red Hat Ansible Automation Platform,Roles and reusable automation,9,TRUE
+B,ANSIBLE,Red Hat Ansible Automation Platform,Collections and certified content,10,TRUE
+B,ANSIBLE,Red Hat Ansible Automation Platform,Automation Controller administration,11,TRUE
+B,ANSIBLE,Red Hat Ansible Automation Platform,Job templates and workflow templates,12,TRUE
+B,ANSIBLE,Red Hat Ansible Automation Platform,"Credentials, permissions, and role-based access",13,TRUE
+B,ANSIBLE,Red Hat Ansible Automation Platform,Execution environments,14,TRUE
+B,ANSIBLE,Red Hat Ansible Automation Platform,Private Automation Hub,15,TRUE
+B,ANSIBLE,Red Hat Ansible Automation Platform,Source control and Git integration,16,TRUE
+B,ANSIBLE,Red Hat Ansible Automation Platform,"Testing, debugging, and troubleshooting automation",17,TRUE
+B,ANSIBLE,Red Hat Ansible Automation Platform,CI/CD integration,18,TRUE
+B,ANSIBLE,Red Hat Ansible Automation Platform,Event-Driven Ansible,19,TRUE
+B,ANSIBLE,Red Hat Ansible Automation Platform,Infrastructure provisioning,20,TRUE
+B,ANSIBLE,Red Hat Ansible Automation Platform,Linux automation,21,TRUE
+B,ANSIBLE,Red Hat Ansible Automation Platform,Network automation,22,TRUE
+B,ANSIBLE,Red Hat Ansible Automation Platform,Cloud automation,23,TRUE
+B,ANSIBLE,Red Hat Ansible Automation Platform,Security automation,24,TRUE
+B,ANSIBLE,Red Hat Ansible Automation Platform,OpenShift and Kubernetes automation,25,TRUE
+B,ANSIBLE,Red Hat Ansible Automation Platform,Automation governance and standards,26,TRUE
+B,ANSIBLE,Red Hat Ansible Automation Platform,Designing automation for enterprise scale,27,TRUE
+B,ANSIBLE,Red Hat Ansible Automation Platform,Measuring automation adoption and value,28,TRUE
+B,ANSIBLE,Red Hat Ansible Automation Platform,AI-assisted automation development,29,TRUE
+C,OPENSHIFT,Red Hat OpenShift platform administration,Container concepts and architecture,1,TRUE
+C,OPENSHIFT,Red Hat OpenShift platform administration,Podman and container-image management,2,TRUE
+C,OPENSHIFT,Red Hat OpenShift platform administration,Image registries and Red Hat Quay,3,TRUE
+C,OPENSHIFT,Red Hat OpenShift platform administration,Kubernetes architecture and objects,4,TRUE
+C,OPENSHIFT,Red Hat OpenShift platform administration,OpenShift architecture,5,TRUE
+C,OPENSHIFT,Red Hat OpenShift platform administration,"Projects, namespaces, pods, deployments, and services",6,TRUE
+C,OPENSHIFT,Red Hat OpenShift platform administration,Cluster installation and configuration,7,TRUE
+C,OPENSHIFT,Red Hat OpenShift platform administration,Cluster networking,8,TRUE
+C,OPENSHIFT,Red Hat OpenShift platform administration,"Routes, ingress, and load balancing",9,TRUE
+C,OPENSHIFT,Red Hat OpenShift platform administration,Persistent storage and storage classes,10,TRUE
+C,OPENSHIFT,Red Hat OpenShift platform administration,Operators and Operator Lifecycle Manager,11,TRUE
+C,OPENSHIFT,Red Hat OpenShift platform administration,"User, group, and role-based access",12,TRUE
+C,OPENSHIFT,Red Hat OpenShift platform administration,Security Context Constraints,13,TRUE
+C,OPENSHIFT,Red Hat OpenShift platform administration,"Secrets, certificates, and configuration management",14,TRUE
+C,OPENSHIFT,Red Hat OpenShift platform administration,Cluster monitoring and observability,15,TRUE
+C,OPENSHIFT,Red Hat OpenShift platform administration,Logging and event analysis,16,TRUE
+C,OPENSHIFT,Red Hat OpenShift platform administration,Application and cluster troubleshooting,17,TRUE
+C,OPENSHIFT,Red Hat OpenShift platform administration,Node management and capacity planning,18,TRUE
+C,OPENSHIFT,Red Hat OpenShift platform administration,Cluster patching and upgrades,19,TRUE
+C,OPENSHIFT,Red Hat OpenShift platform administration,Backup and recovery,20,TRUE
+C,OPENSHIFT,Red Hat OpenShift platform administration,Platform availability and disaster recovery,21,TRUE
+C,OPENSHIFT,Red Hat OpenShift platform administration,GitOps and declarative platform management,22,TRUE
+C,OPENSHIFT,Red Hat OpenShift platform administration,OpenShift Pipelines,23,TRUE
+C,OPENSHIFT,Red Hat OpenShift platform administration,Multicluster management,24,TRUE
+C,OPENSHIFT,Red Hat OpenShift platform administration,OpenShift security and vulnerability management,25,TRUE
+C,OPENSHIFT,Red Hat OpenShift platform administration,Managed OpenShift services,26,TRUE
+C,OPENSHIFT,Red Hat OpenShift platform administration,OpenShift operation in disconnected environments,27,TRUE
+D,APPDEV,Cloud-native application development,Containerizing an application,1,TRUE
+D,APPDEV,Cloud-native application development,Building and managing container images,2,TRUE
+D,APPDEV,Cloud-native application development,Developing applications for Kubernetes or OpenShift,3,TRUE
+D,APPDEV,Cloud-native application development,Kubernetes and OpenShift deployment manifests,4,TRUE
+D,APPDEV,Cloud-native application development,Helm or Kustomize,5,TRUE
+D,APPDEV,Cloud-native application development,Application configuration and secret management,6,TRUE
+D,APPDEV,Cloud-native application development,"Health checks, probes, and resource limits",7,TRUE
+D,APPDEV,Cloud-native application development,Application scaling,8,TRUE
+D,APPDEV,Cloud-native application development,CI/CD pipeline development,9,TRUE
+D,APPDEV,Cloud-native application development,GitOps application delivery,10,TRUE
+D,APPDEV,Cloud-native application development,Microservices architecture,11,TRUE
+D,APPDEV,Cloud-native application development,RESTful API design,12,TRUE
+D,APPDEV,Cloud-native application development,API management,13,TRUE
+D,APPDEV,Cloud-native application development,Messaging and event-driven applications,14,TRUE
+D,APPDEV,Cloud-native application development,Red Hat AMQ,15,TRUE
+D,APPDEV,Cloud-native application development,Red Hat JBoss Enterprise Application Platform,16,TRUE
+D,APPDEV,Cloud-native application development,Red Hat Application Foundations,17,TRUE
+D,APPDEV,Cloud-native application development,Service mesh,18,TRUE
+D,APPDEV,Cloud-native application development,Serverless applications,19,TRUE
+D,APPDEV,Cloud-native application development,Application observability,20,TRUE
+D,APPDEV,Cloud-native application development,Application performance troubleshooting,21,TRUE
+D,APPDEV,Cloud-native application development,Secure software supply chain,22,TRUE
+D,APPDEV,Cloud-native application development,Developer portals and standardized developer workflows,23,TRUE
+D,APPDEV,Cloud-native application development,Legacy application assessment,24,TRUE
+D,APPDEV,Cloud-native application development,Application modernization and migration,25,TRUE
+E,VIRT,OpenShift Virtualization and workload migration,OpenShift Virtualization architecture,1,TRUE
+E,VIRT,OpenShift Virtualization and workload migration,Creating and operating virtual machines,2,TRUE
+E,VIRT,OpenShift Virtualization and workload migration,Virtual-machine templates,3,TRUE
+E,VIRT,OpenShift Virtualization and workload migration,VM networking,4,TRUE
+E,VIRT,OpenShift Virtualization and workload migration,VM storage,5,TRUE
+E,VIRT,OpenShift Virtualization and workload migration,VM access and permissions,6,TRUE
+E,VIRT,OpenShift Virtualization and workload migration,VM monitoring and troubleshooting,7,TRUE
+E,VIRT,OpenShift Virtualization and workload migration,VM backup and recovery,8,TRUE
+E,VIRT,OpenShift Virtualization and workload migration,High availability for virtualized workloads,9,TRUE
+E,VIRT,OpenShift Virtualization and workload migration,Capacity and performance planning,10,TRUE
+E,VIRT,OpenShift Virtualization and workload migration,Migration discovery and assessment,11,TRUE
+E,VIRT,OpenShift Virtualization and workload migration,Migrating existing virtual machines,12,TRUE
+E,VIRT,OpenShift Virtualization and workload migration,Migration validation and cutover,13,TRUE
+E,VIRT,OpenShift Virtualization and workload migration,Automating VM operations with Ansible,14,TRUE
+E,VIRT,OpenShift Virtualization and workload migration,Automating VM migration,15,TRUE
+E,VIRT,OpenShift Virtualization and workload migration,Operating virtual machines and containers on a common platform,16,TRUE
+F,HYBRID,"Hybrid cloud, private cloud, and edge",Hybrid-cloud architecture,1,TRUE
+F,HYBRID,"Hybrid cloud, private cloud, and edge",Public-cloud fundamentals,2,TRUE
+F,HYBRID,"Hybrid cloud, private cloud, and edge",Red Hat OpenShift Service on AWS,3,TRUE
+F,HYBRID,"Hybrid cloud, private cloud, and edge",Microsoft Azure Red Hat OpenShift,4,TRUE
+F,HYBRID,"Hybrid cloud, private cloud, and edge",Managed-service operations,5,TRUE
+F,HYBRID,"Hybrid cloud, private cloud, and edge",Cloud networking and connectivity,6,TRUE
+F,HYBRID,"Hybrid cloud, private cloud, and edge",Cloud identity and access integration,7,TRUE
+F,HYBRID,"Hybrid cloud, private cloud, and edge",Cloud storage integration,8,TRUE
+F,HYBRID,"Hybrid cloud, private cloud, and edge",Infrastructure provisioning,9,TRUE
+F,HYBRID,"Hybrid cloud, private cloud, and edge",Infrastructure as code,10,TRUE
+F,HYBRID,"Hybrid cloud, private cloud, and edge",OpenStack Services on OpenShift,11,TRUE
+F,HYBRID,"Hybrid cloud, private cloud, and edge",Private-cloud operations,12,TRUE
+F,HYBRID,"Hybrid cloud, private cloud, and edge",Edge architecture,13,TRUE
+F,HYBRID,"Hybrid cloud, private cloud, and edge",Red Hat Device Edge or Microsoft,14,TRUE
+F,HYBRID,"Hybrid cloud, private cloud, and edge",Restricted or disconnected operations,15,TRUE
+F,HYBRID,"Hybrid cloud, private cloud, and edge",Workload placement across environments,16,TRUE
+F,HYBRID,"Hybrid cloud, private cloud, and edge",Platform resilience and disaster recovery,17,TRUE
+F,HYBRID,"Hybrid cloud, private cloud, and edge",Capacity and cost management,18,TRUE
+F,HYBRID,"Hybrid cloud, private cloud, and edge",Hybrid-cloud governance,19,TRUE
+G,SECURITY,"Security, identity, and compliance",RHEL security hardening,1,TRUE
+G,SECURITY,"Security, identity, and compliance",SELinux policy and troubleshooting,2,TRUE
+G,SECURITY,"Security, identity, and compliance",Identity Management,3,TRUE
+G,SECURITY,"Security, identity, and compliance",LDAP and directory integration,4,TRUE
+G,SECURITY,"Security, identity, and compliance",Single sign-on,5,TRUE
+G,SECURITY,"Security, identity, and compliance",Privileged access controls,6,TRUE
+G,SECURITY,"Security, identity, and compliance",Certificate and key management,7,TRUE
+G,SECURITY,"Security, identity, and compliance",Secret management,8,TRUE
+G,SECURITY,"Security, identity, and compliance",Kubernetes and OpenShift security,9,TRUE
+G,SECURITY,"Security, identity, and compliance",Container-image security,10,TRUE
+G,SECURITY,"Security, identity, and compliance",Runtime security,11,TRUE
+G,SECURITY,"Security, identity, and compliance",Advanced Cluster Security for Kubernetes,12,TRUE
+G,SECURITY,"Security, identity, and compliance",Vulnerability management,13,TRUE
+G,SECURITY,"Security, identity, and compliance",Compliance scanning and reporting,14,TRUE
+G,SECURITY,"Security, identity, and compliance",Security policy as code,15,TRUE
+G,SECURITY,"Security, identity, and compliance",Network policies,16,TRUE
+G,SECURITY,"Security, identity, and compliance",Software supply-chain security,17,TRUE
+G,SECURITY,"Security, identity, and compliance",Audit logging,18,TRUE
+G,SECURITY,"Security, identity, and compliance",Incident investigation,19,TRUE
+G,SECURITY,"Security, identity, and compliance",Automated security remediation,20,TRUE
+H,STORAGE,Storage and data protection,Enterprise storage concepts,1,TRUE
+H,STORAGE,Storage and data protection,Red Hat Ceph Storage architecture,2,TRUE
+H,STORAGE,Storage and data protection,OpenShift Data Foundation architecture,3,TRUE
+H,STORAGE,Storage and data protection,Storage classes and dynamic provisioning,4,TRUE
+H,STORAGE,Storage and data protection,"Block, file, and object storage",5,TRUE
+H,STORAGE,Storage and data protection,Persistent-volume management,6,TRUE
+H,STORAGE,Storage and data protection,Storage networking,7,TRUE
+H,STORAGE,Storage and data protection,Capacity planning,8,TRUE
+H,STORAGE,Storage and data protection,Storage performance analysis,9,TRUE
+H,STORAGE,Storage and data protection,Storage troubleshooting,10,TRUE
+H,STORAGE,Storage and data protection,Data replication,11,TRUE
+H,STORAGE,Storage and data protection,Application backup and recovery,12,TRUE
+H,STORAGE,Storage and data protection,Disaster recovery,13,TRUE
+H,STORAGE,Storage and data protection,Data migration,14,TRUE
+H,STORAGE,Storage and data protection,Storage security and access controls,15,TRUE
+I,AI_MLOPS,Artificial intelligence and MLOps,AI and machine-learning fundamentals,1,TRUE
+I,AI_MLOPS,Artificial intelligence and MLOps,Generative AI concepts,2,TRUE
+I,AI_MLOPS,Artificial intelligence and MLOps,GPU and accelerator fundamentals,3,TRUE
+I,AI_MLOPS,Artificial intelligence and MLOps,OpenShift AI installation and administration,4,TRUE
+I,AI_MLOPS,Artificial intelligence and MLOps,Data-science projects and workbenches,5,TRUE
+I,AI_MLOPS,Artificial intelligence and MLOps,Notebook environments,6,TRUE
+I,AI_MLOPS,Artificial intelligence and MLOps,Data preparation and access,7,TRUE
+I,AI_MLOPS,Artificial intelligence and MLOps,Model development and training,8,TRUE
+I,AI_MLOPS,Artificial intelligence and MLOps,AI pipelines,9,TRUE
+I,AI_MLOPS,Artificial intelligence and MLOps,Model serving and inference,10,TRUE
+I,AI_MLOPS,Artificial intelligence and MLOps,Model performance monitoring,11,TRUE
+I,AI_MLOPS,Artificial intelligence and MLOps,Model lifecycle management,12,TRUE
+I,AI_MLOPS,Artificial intelligence and MLOps,MLOps practices,13,TRUE
+I,AI_MLOPS,Artificial intelligence and MLOps,AI security and governance,14,TRUE
+I,AI_MLOPS,Artificial intelligence and MLOps,Retrieval-augmented generation,15,TRUE
+I,AI_MLOPS,Artificial intelligence and MLOps,Building AI-enabled applications,16,TRUE
+I,AI_MLOPS,Artificial intelligence and MLOps,Operating AI workloads at scale,17,TRUE
+I,AI_MLOPS,Artificial intelligence and MLOps,AI-assisted system administration or automation,18,TRUE
+J,ARCH_OPS,"Architecture, operations, and technical leadership",Red Hat solution architecture,1,TRUE
+J,ARCH_OPS,"Architecture, operations, and technical leadership",Platform reference architectures,2,TRUE
+J,ARCH_OPS,"Architecture, operations, and technical leadership",Availability and resilience design,3,TRUE
+J,ARCH_OPS,"Architecture, operations, and technical leadership",Capacity and performance design,4,TRUE
+J,ARCH_OPS,"Architecture, operations, and technical leadership",Security architecture,5,TRUE
+J,ARCH_OPS,"Architecture, operations, and technical leadership",Network and storage integration,6,TRUE
+J,ARCH_OPS,"Architecture, operations, and technical leadership",Platform standards and guardrails,7,TRUE
+J,ARCH_OPS,"Architecture, operations, and technical leadership",Operating-model design,8,TRUE
+J,ARCH_OPS,"Architecture, operations, and technical leadership",Platform engineering,9,TRUE
+J,ARCH_OPS,"Architecture, operations, and technical leadership",Site reliability engineering,10,TRUE
+J,ARCH_OPS,"Architecture, operations, and technical leadership",Service-level objectives,11,TRUE
+J,ARCH_OPS,"Architecture, operations, and technical leadership",Incident and problem management,12,TRUE
+J,ARCH_OPS,"Architecture, operations, and technical leadership",Lifecycle and upgrade roadmaps,13,TRUE
+J,ARCH_OPS,"Architecture, operations, and technical leadership",Automation strategy,14,TRUE
+J,ARCH_OPS,"Architecture, operations, and technical leadership",Governance of reusable automation,15,TRUE
+J,ARCH_OPS,"Architecture, operations, and technical leadership",Technical documentation,16,TRUE
+J,ARCH_OPS,"Architecture, operations, and technical leadership",Architecture decision records,17,TRUE
+J,ARCH_OPS,"Architecture, operations, and technical leadership",Mentoring and knowledge transfer,18,TRUE
+J,ARCH_OPS,"Architecture, operations, and technical leadership",Technical community leadership,19,TRUE
+J,ARCH_OPS,"Architecture, operations, and technical leadership",Subscription and support-case management,20,TRUE
