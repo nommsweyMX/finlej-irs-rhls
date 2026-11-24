@@ -38,3 +38,16 @@ excluded as unrelated to IRS enablement.
 | `docs/aws-learning-alignment.md` | AWS classes mapped to hybrid duties in the survey (ROSA, RHEL-on-cloud, cloud automation/networking/identity/storage) with assignment rules |
 | `docs/IRS_Enablement_Onboarding_Playbook.pdf` | PDF export of the playbook page (delivery copy) |
 | `governance/IRS_Enablement_RACI.md` | Markdown extraction of the RACI for diff-able reference |
+
+## ECP bite-by-bite training deck (added 2026-11-24)
+
+| Item | Location in repo | What it is |
+|---|---|---|
+| ECP, one bite at a time | `artifacts/ECP_Bite_by_Bite_Training_Deck.html` | Combined new-hire deck for the December 1 to 3, 2026 OpenShift and ECP sessions (five new EPCNL hires): 66 slides, 28 bites in five stages (Learn / Do / Prove / Ask), 35 cards for the instructor to answer, 14 diagrams, with Deck, Bites and Instructor views. Same single-file format as the Intelligent Tax Administration deck |
+| Deck sources | `decks/ecp-bite-by-bite/` | Python generator (`src/`), the [source map, corrections to earlier material, and what was left out](../decks/ecp-bite-by-bite/README.md) |
+
+Built from the Nov 18 bite-by-bite outline and planning call notes, the May 2026 EPCNL Level-Up set (reference guide,
+slides, instructor guide, portal guide, building blocks, ParksMap, Podman Desktop lab, Nexus-to-ECP procedure,
+delineation of duties), the workforce enablement one-pager, the zero-day patch loop lab, and the documents in this
+repository. The source files themselves were supplied in the session and are not copied here. Two supplied
+documents marked for internal Red Hat use were not incorporated; see the deck README.
