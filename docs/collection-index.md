@@ -44,7 +44,7 @@ excluded as unrelated to IRS enablement.
 | Item | Location in repo | What it is |
 |---|---|---|
 | ECP, one bite at a time | `artifacts/ECP_Bite_by_Bite_Training_Deck.html` | Combined new-hire deck for the December 1 to 3, 2026 OpenShift and ECP sessions (five new EPCNL hires): 66 slides, 28 bites in five stages (Learn / Do / Prove / Ask), 35 cards for the instructor to answer, 14 diagrams, with Deck, Bites and Instructor views. Same single-file format as the Intelligent Tax Administration deck |
-| Deck sources | `decks/ecp-bite-by-bite/` | Python generator (`src/`), the [source map, corrections to earlier material, and what was left out](../decks/ecp-bite-by-bite/README.md) |
+| Deck sources | `decks/ecp-bite-by-bite/` | Python generators (`src/`) for the HTML deck and for the Slides deck "ECP Bite by Bite — Training Deck (Dec 1–3, 2026)" (73 slides, same content), and the [source map, corrections to earlier material, and what was left out](../decks/ecp-bite-by-bite/README.md) |
 
 Built from the Nov 18 bite-by-bite outline and planning call notes, the May 2026 EPCNL Level-Up set (reference guide,
 slides, instructor guide, portal guide, building blocks, ParksMap, Podman Desktop lab, Nexus-to-ECP procedure,

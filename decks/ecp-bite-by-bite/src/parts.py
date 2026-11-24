@@ -142,6 +142,22 @@ def bite4(learn, do, prove, ask, cmds=None, labels=("Learn", "Do", "Prove", "Ask
             "</div>")
 
 
+def icards(*cards):
+    """Several instructor cards side by side."""
+    return '<div class="icards">' + "".join(cards) + "</div>"
+
+
+def phases(rows):
+    """The path: one column per stage. rows = (name, when, bites, what, status)."""
+    o = ['<div class="phases">']
+    for name, when, bites, what, status in rows:
+        o.append(f'<div class="phase"><header><b>{e(name)}</b><span>{e(when)}</span></header><div class="pbody">'
+                 f'<span class="big">{e(bites)}</span><p>{md(what)}</p>'
+                 f'<span class="status">{chip(status, "s" if status == "Agreed" else "")}</span></div></div>')
+    o.append("</div>")
+    return "".join(o)
+
+
 # ---------------------------------------------------------------------------------- slides
 def _slide(nav, group, inner, notes="", cls="", bite=None):
     return dict(nav=nav, group=group, inner=inner, notes=notes, cls=cls, bite=bite)

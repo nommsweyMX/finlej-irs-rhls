@@ -3,8 +3,8 @@
 Edit text here, then run build_deck.py. Facts and their sources are listed in ../README.md.
 """
 import graphics as G
-from parts import (BITES, bite, bite_pair, card, checks, chip, cols, divider, gfx, icard, ladder, links, note,
-                   pillars, statement, stats, std, table, term, title_slide)
+from parts import (BITES, bite, bite4, bite_pair, card, checks, chip, cols, divider, gfx, icard, icards, ladder, links,
+                   note, phases, pillars, statement, stats, std, table, term, title_slide)
 
 G0, G1, G2, G3, G4, G5, G6 = ("Start", "Day 1 · Get in the door", "Day 2 · See it run", "Day 3 · When it breaks",
                               "Homework · Make it stick", "Level up", "Wrap-up")
@@ -285,11 +285,8 @@ def slides():
           notes="Brad’s five principles from the planning notes. Rule 3 is the one to dwell on with a new cohort: earlier choices had "
                 "reasons such as security rules, budgets, filing-season deadlines, or what the tools could do at the time."))
     A(std("How a bite works", G0, "The method", "How a bite works",
-          '<div class="bite4">'
-          '<div class="bcell"><span class="tag">Learn</span><p>One idea, from a Red Hat source.</p></div>'
-          '<div class="bcell"><span class="tag">Do</span><p>One small hands-on action, in a lab or with read-only commands.</p></div>'
-          '<div class="bcell prove"><span class="tag">Prove</span><p>Something you can show or explain to a teammate.</p></div>'
-          '<div class="bcell"><span class="tag">Ask</span><p>Who to go to when this bite goes wrong on ECP.</p></div></div>' +
+          bite4("One idea, from a Red Hat source.", "One small hands-on action, in a lab or with read-only commands.",
+                "Something you can show or explain to a teammate.", "Who to go to when this bite goes wrong on ECP.") +
           cols(2,
                card("Instructor to answer", "Most bites carry a fifth card: a question only someone who knows this environment can answer. "
                     "The answer is typed in during the session and kept in the browser.", cls="plain", tag="The amber card"),
@@ -300,17 +297,13 @@ def slides():
           lede="Every bite is the smallest useful proof of one idea: one idea, one action, one proof, one owner.",
           notes="Same method as the Tech Tuesday talk: start with a bite, one question, one proof, one owner, and build only when the "
                 "evidence justifies the next layer."))
-    phases = [("Get in the door", "Tue Dec 1", "1–8", "Accounts, portals and where answers live", "Agreed"),
+    stages = [("Get in the door", "Tue Dec 1", "1–8", "Accounts, portals and where answers live", "Agreed"),
               ("See it run", "Wed Dec 2", "9–14", "Building blocks and the ParksMap lab", "Proposed"),
               ("When it breaks", "Thu Dec 3", "15–19", "Troubleshooting, who owns what, support cases", "Proposed"),
               ("Make it stick", "Dec to mid-Jan", "20–24", "Self-paced homework with a weekly check-in", "Proposed"),
               ("Level up", "After mid-Jan", "25–28", "Administration: access, network, operators, observability", "Target")]
-    ph = '<div class="phases">' + "".join(
-        f'<div class="phase"><header><b>{a}</b><span>{b}</span></header><div class="pbody"><span class="big">{c}</span>'
-        f'<p>{d}</p><span class="status">{chip(st, "s" if st == "Agreed" else "")}</span></div></div>'
-        for a, b, c, d, st in phases) + "</div>"
     A(std("The path", G0, "The path", "Five stages, 28 bites",
-          ph + note("Only the dates and the Dec 1 agenda are agreed. Dec 2 and 3 and the homework are proposals that change after the "
+          phases(stages) + note("Only the dates and the Dec 1 agenda are agreed. Dec 2 and 3 and the homework are proposals that change after the "
                     "Day 1 poll. A refresher session or two is likely after January 1.", "amber"),
           lede="Three live days, 10:00 to 2:00 Central, then self-paced work to a mid-January baseline.",
           notes="From the planning notes. Before Dec 1: IRS onboarding, access requests, Red Hat accounts and learning seats. Hands-on "
@@ -321,9 +314,8 @@ def slides():
              ("p4", "Which AI tools do you use day to day, and for what?"),
              ("p5", "What is one thing you want to be able to do on ECP by mid-January?")]
     A(std("Who is in the room", G0, "Day 1 poll", "First, who is in the room",
-          '<div class="icards">' + "".join(
-              icard(f"poll-{k}", q, "The room", None, ref=f"Poll {i}", group=G0, label="Instructor records")
-              for i, (k, q) in enumerate(polls, 1)) + "</div>",
+          icards(*[icard(f"poll-{k}", q, "The room", None, ref=f"Poll {i}", group=G0, label="Instructor records")
+                   for i, (k, q) in enumerate(polls, 1)]),
           lede="Five questions. The answers decide what Day 2 and Day 3 look like.",
           notes="The call agreed a poll on background and learning style on Day 1, with later lessons built just in time from it. "
                 "These five questions are a draft, not from the call: change them freely. Type the room’s answers into the cards."))
@@ -669,16 +661,15 @@ def slides():
                 notes="Level-Up guide: startup, readiness and liveness probes do different jobs; `oc rollout undo` is the fastest way "
                       "back to a known-good revision."))
     A(bite_pair("Bite 24 and the check-in", G4, "Homework · self-paced", [24],
-                extra='<div class="icards">' +
-                      icard("h-checkin", "When is the weekly check-in, and who runs it?", "Brad and Kevin",
-                            "Bring what you proved, what blocked you, and one question. Order of work from the playbook: course, then lab, then an applied task.",
-                            ref="Homework", group=G4) +
-                      icard("h-storage", "Which storage classes do ECP projects use?", "ECP platform team",
-                            "The May material uses Ceph and AWS examples. The Pure Storage classes and Portworx used at the IRS are not in the material yet.",
-                            ref="Homework", group=G4) +
-                      icard("h-shadow", "Who will each new hire shadow for bite 24?", "Kevin", None, ref="Homework", group=G4) +
-                      icard("h-change", "What is the change process for an EPCNL deployment?", "Kevin", None, ref="Homework", group=G4) +
-                      "</div>",
+                extra=icards(
+                    icard("h-checkin", "When is the weekly check-in, and who runs it?", "Brad and Kevin",
+                          "Bring what you proved, what blocked you, and one question. Order of work from the playbook: course, then lab, then an applied task.",
+                          ref="Homework", group=G4),
+                    icard("h-storage", "Which storage classes do ECP projects use?", "ECP platform team",
+                          "The May material uses Ceph and AWS examples. The Pure Storage classes and Portworx used at the IRS are not in the material yet.",
+                          ref="Homework", group=G4),
+                    icard("h-shadow", "Who will each new hire shadow for bite 24?", "Kevin", None, ref="Homework", group=G4),
+                    icard("h-change", "What is the change process for an EPCNL deployment?", "Kevin", None, ref="Homework", group=G4)),
                 notes="Bite 24 is the bridge to the real job: watch, do not drive."))
 
     # ---------------- level up

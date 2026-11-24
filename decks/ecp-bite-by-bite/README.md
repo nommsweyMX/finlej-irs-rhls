@@ -10,6 +10,16 @@ network and fall back to system fonts when there is not.
 
 66 slides · 28 bites in five stages · 35 cards for the instructor to answer · 14 diagrams.
 
+## Two forms of the same deck
+
+| Form | Where | Use it for |
+|---|---|---|
+| **HTML deck** | `artifacts/ECP_Bite_by_Bite_Training_Deck.html`, also published as the page "ECP, One Bite at a Time" | Presenting from one file, the Bites and Instructor views, answers typed during class, reading on a phone |
+| **Slides deck** | "ECP Bite by Bite — Training Deck (Dec 1–3, 2026)" in Claude | Editing slide by slide, and export to PowerPoint or PDF |
+
+Both are generated from `src/content.py`, so the words, the order and the instructor cards are the same. Change
+the text there and rebuild both.
+
 ## Three views
 
 | View | What it is |
@@ -34,6 +44,26 @@ share one answer field.
   `python3 src/build_deck.py --cards` lists the card ids.
 - Keep hostnames, addresses and anything sensitive out of the fields.
 
+## The Slides deck
+
+73 slides, built by `src/build_slides.py` as the files a Slides deck keeps: an index, one shared stylesheet and one
+file per slide. A slide there is a fixed 1920 × 1080 page with no script and text at 24px or larger, so some things
+differ from the HTML deck:
+
+- An instructor card is a box to type into in the Slides editor. What is typed there is saved in the deck and seen
+  by everyone who opens it.
+- "What we know" and the source line of each bite are in the speaker notes, not on the slide.
+- An instructor card that does not fit beside its content has the next slide to itself (five of them). The poll and
+  the homework questions are tables to fill in.
+- The operators slide is two slides: the loop, then the table.
+- The prep checklist is a last slide that is hidden when presenting.
+- The 13 diagrams are drawn from boxes, connector lines and real text, so each part can be edited.
+
+There are no Bites or Instructor views, no Show and Tell switch and no tick boxes that remember: those need script.
+
+To refresh it after a change to `content.py`, run `python3 decks/ecp-bite-by-bite/src/build_slides.py` and send the
+files under `decks/ecp-bite-by-bite/build/slides/project/` to the deck. The `build/` folder is not committed.
+
 ## What is agreed and what is a proposal
 
 Only the dates and the December 1 agenda were agreed on the November 18 planning call. December 2 and 3, the
@@ -55,7 +85,10 @@ Python 3 standard library only. The output is written to `artifacts/ECP_Bite_by_
 | `src/parts.py` | Markup helpers for cards, tables, bite slides and instructor cards |
 | `src/deck.css`, `src/deck.js` | Look and behaviour. The colour tokens live in `build_deck.py` |
 | `src/build_deck.py` | Assembles the page |
+| `src/build_slides.py` | Builds the Slides deck files from the same `content.py` |
+| `src/slides_parts.py`, `src/slides_graphics.py`, `src/slides.css` | The Slides forms of the markup helpers, the diagrams and the stylesheet |
 | `tools/check.cjs` | Optional render check (Node, Playwright, Chrome): flags content that leaves a slide or a diagram box |
+| `tools/slides_check.cjs` | The same check for the Slides preview page written by `build_slides.py --preview` |
 
 ## Where the content came from
 
@@ -126,4 +159,10 @@ controls were exercised by script: keys, hash links, the diagram pop-out, ticks,
 and Instructor view, copy and clear, and state after a reload. The stacked layout was checked at 390 pixels wide
 and the dark palette on four slides.
 
-Not checked: Safari, Firefox, iOS, a real projector, and printed output.
+The Slides deck was checked in a local preview page: every slide at 1920 × 1080 with the Red Hat fonts, looked at,
+with a script flagging content past the margins, text taller or wider than its box, labels on top of boxes, and
+more than 24 pinned parts in one diagram. The build has none. The preview draws the connector lines itself, the way
+the Slides reference describes them.
+
+Not checked: Safari, Firefox, iOS, a real projector, and printed output. The Slides deck was not looked at in the
+Slides page itself, so connector lines and a few line breaks may differ from the preview.
