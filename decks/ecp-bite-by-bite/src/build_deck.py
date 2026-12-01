@@ -6,8 +6,8 @@
     python3 build_deck.py --cards          lists the instructor cards and their ids
     python3 build_deck.py --local-fonts D  test builds only: load the Red Hat fonts from files under D
 
-Standard library only. Text lives in content.py, pictures in graphics.py, markup helpers in parts.py,
-look and behaviour in deck.css and deck.js.
+Standard library only. Text lives in content.py, the labs in labs.py, pictures in graphics.py, markup helpers
+in parts.py, look and behaviour in deck.css and deck.js.
 """
 import argparse
 import pathlib
@@ -18,6 +18,7 @@ sys.path.insert(0, str(HERE))
 
 import content   # noqa: E402
 import graphics  # noqa: E402
+import labs      # noqa: E402
 import parts     # noqa: E402
 from parts import e, md  # noqa: E402
 
@@ -69,11 +70,43 @@ def css(local_fonts=None):
 
 def slide_html(s, i, n):
     bite = f' data-bite="{s["bite"]}"' if s["bite"] else ""
+    if s.get("bites"):
+        bite += f' data-bites="{" ".join(s["bites"])}"'
     notes = f'<aside class="snotes"><b>Speaker notes</b>{e(s["notes"])}</aside>' if s["notes"] else ""
     return (f'<article class="slide {s["cls"]}" data-title="{e(s["nav"])}" data-group="{e(s["group"])}" '
             f'data-notes="{e(s["notes"])}"{bite} data-active="{"true" if i == 1 else "false"}" '
             f'aria-roledescription="slide" aria-label="Slide {i} of {n}: {e(s["nav"])}">'
             f'<div class="rule"></div>{s["inner"]}{notes}<span class="slidenum">{i:02d} / {n:02d}</span></article>')
+
+
+def lablink(n):
+    if n not in labs.LABS:
+        return ""
+    return (f'<a class="lablink" href="#lab{n:02d}">Lab {n:02d}: {e(labs.LABS[n]["title"])}'
+            '<span aria-hidden="true"> ›</span></a>')
+
+
+def labs_page():
+    n = len(labs.LABS)
+    o = ['<div class="page-intro"><span class="eyebrow">Hands-on track</span><h2>A lab for every bite</h2>'
+         f"<p>{n} short labs, one for each bite. Each shows what to type or click, what comes back, and the line that carries "
+         "the answer. Press <b>Show</b> to see the next command and type it yourself, or <b>Run</b> to run it for you. After "
+         "the last step a card gives the answer, why it matters, and what Red Hat does differently.</p>"
+         '<p class="note amber"><b>The commands are real. The output is representative.</b> It shows a lab cluster on OpenShift 4.21 '
+         "and was written from Red Hat’s course text, the ParksMap workshop and the <code>oc</code> source. Nothing was captured "
+         "from ECP or any IRS system, so names, addresses, ages and versions will differ in yours.</p>"
+         '<p class="note">Run these in a lab or training cluster only. Never put IRS data, hostnames or configuration into '
+         "a public sandbox or an AI tool.</p>"
+         '<div class="tools"><button type="button" class="ghost" id="labs-open" aria-pressed="false">Show every step and answer</button>'
+         "</div></div>"]
+    for name, when, nums in content.STAGES:
+        mine = [k for k in nums if k in labs.LABS]
+        if not mine:
+            continue
+        o.append(f'<div class="pgroup"><header><h3>{e(name)}</h3><span class="eyebrow">{e(when)}</span></header>')
+        o.extend(parts.lab_html(k) for k in mine)
+        o.append("</div>")
+    return "".join(o)
 
 
 def bites_page():
@@ -90,7 +123,7 @@ def bites_page():
             o.append(f'<div class="pbite"><div class="top"><input type="checkbox" id="tick-b{n:02d}" data-bite="{n:02d}">'
                      f'<label for="tick-b{n:02d}"><span class="eyebrow">Bite {n}</span><h4>{md(b["title"])}</h4></label></div>'
                      f'<dl><dt>Learn</dt><dd>{md(b["learn"])}</dd><dt>Do</dt><dd>{md(b["do"])}{cmds}</dd>'
-                     f'<dt>Prove</dt><dd>{md(b["prove"])}</dd><dt>Ask</dt><dd>{md(b["ask"])}</dd></dl></div>')
+                     f'<dt>Prove</dt><dd>{md(b["prove"])}</dd><dt>Ask</dt><dd>{md(b["ask"])}</dd></dl>{lablink(n)}</div>')
         o.append("</div>")
     return "".join(o)
 
@@ -142,7 +175,7 @@ def build(local_fonts=None):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(TITLE)}</title>
-<meta name="description" content="{e(SUBTITLE)}. {n} slides, 28 bites, {len(parts.ICARDS)} cards for the instructor to answer.">
+<meta name="description" content="{e(SUBTITLE)}. {n} slides, 28 bites, {len(labs.LABS)} labs, {len(parts.ICARDS)} cards for the instructor to answer.">
 <link rel="icon" href="{ICON}">
 {fonts}
 <style>
@@ -155,14 +188,14 @@ def build(local_fonts=None):
 <div class="shell">
 <aside class="rail">
 <div class="brandmark"><div class="bars" aria-hidden="true"><i></i><i></i><i></i></div><h1>ECP, one bite at a time</h1><p class="sub">{e(SUBTITLE)}</p></div>
-<div class="modes" role="group" aria-label="View"><button type="button" id="mode-deck" aria-pressed="true">Deck</button><button type="button" id="mode-bites" aria-pressed="false">Bites</button><button type="button" id="mode-inst" aria-pressed="false">Instructor</button></div>
+<div class="modes" role="group" aria-label="View"><button type="button" id="mode-deck" aria-pressed="true">Deck</button><button type="button" id="mode-bites" aria-pressed="false">Bites</button><button type="button" id="mode-labs" aria-pressed="false">Labs</button><button type="button" id="mode-inst" aria-pressed="false">Instructor</button></div>
 <div class="railscroll"><nav id="railnav" aria-label="Slides"></nav></div>
 <div class="railfoot"><span class="eyebrow" id="clock">01 / {n:02d}</span><div class="foottools"><button type="button" class="ghost" id="notesToggle" aria-pressed="false">Notes</button><button type="button" class="ghost" id="themeToggle">Dark</button></div></div>
 </aside>
 <main class="main">
 <section id="deck" class="deckwrap" aria-label="Deck">
 <div class="deckbar">
-<span class="hint"><kbd>←</kbd> <kbd>→</kbd> move · <kbd>S</kbd> show or tell · <kbd>N</kbd> notes · <kbd>G</kbd> graphic · <kbd>F</kbd> present</span>
+<span class="hint"><kbd>←</kbd> <kbd>→</kbd> move · <kbd>S</kbd> show or tell · <kbd>N</kbd> notes · <kbd>G</kbd> graphic · <kbd>L</kbd> lab · <kbd>F</kbd> present</span>
 <div class="grp"><div class="viewseg" role="group" aria-label="How much each slide shows"><button type="button" id="view-show" aria-pressed="false" title="Slides only">Show</button><button type="button" id="view-tell" aria-pressed="true" title="Slides with sources and what we know">Tell</button></div>
 <button type="button" class="ghost" id="gfxbtn" hidden>Graphic ⤢</button><button type="button" class="ghost" id="prev">← Prev</button><button type="button" class="ghost" id="next">Next →</button><button type="button" class="ghost" id="fs">Present</button></div>
 </div>
@@ -170,6 +203,7 @@ def build(local_fonts=None):
 <div class="notes" id="notes" hidden><b>Speaker notes</b><span id="notesText"></span></div>
 </section>
 <section id="bites" class="page" aria-label="All bites" hidden>{bites_page()}</section>
+<section id="labs" class="page labspage" aria-label="Labs" hidden>{labs_page()}</section>
 <section id="inst" class="page" aria-label="Instructor cards" hidden>{instructor_page()}</section>
 </main>
 </div>
@@ -200,7 +234,7 @@ def main():
     bites = sum(1 for s in slides if s["bite"])
     pictures = sum(1 for s in slides if "<figure" in s["inner"])
     print(f"{out}  {len(page.encode('utf-8')) / 1024:.0f} KB  {len(slides)} slides  {bites} bite slides  "
-          f"{len(parts.ICARDS)} instructor cards  {pictures} graphics")
+          f"{len(labs.LABS)} labs  {len(parts.ICARDS)} instructor cards  {pictures} graphics")
 
 
 if __name__ == "__main__":

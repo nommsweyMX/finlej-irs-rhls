@@ -2,6 +2,8 @@
 import html
 import re
 
+import labs
+
 ICARDS = []   # every instructor card, in deck order: dict(id, ref, group, q, who, hint, label)
 BITES = {}    # bite number -> dict(title, stage, learn, do, cmds, prove, ask, src)
 ANSWERS = {}  # instructor card id -> answer baked into the page (filled from content.ANSWERS)
@@ -158,9 +160,67 @@ def phases(rows):
     return "".join(o)
 
 
+# ---------------------------------------------------------------------------------- labs
+def labpill(n):
+    """The link from a bite to its lab."""
+    if n not in labs.LABS:
+        return ""
+    return (f'<a class="labpill" href="#lab{n:02d}" title="Open the lab for bite {n}: {e(labs.LABS[n]["title"])}">'
+            f'Lab {n:02d}<span aria-hidden="true"> ›</span></a>')
+
+
+def _lab_step(s):
+    act = ' data-act="1"' if s["act"] else ""
+    ps = "→ " if s["act"] else "$ "
+    rows = "".join(f'<span class="l{" " + c if c else ""}" style="--i:{i}">{e(x)}</span>' for i, (c, x) in enumerate(s["out"]))
+    out = f'<div class="lout{" wrap" if s.get("wrap") else ""}">{rows}</div>' if rows else ""
+    read = f'<p class="lread">{md(s["read"])}</p>' if s["read"] else ""
+    return (f'<div class="lstep{" act" if s["act"] else ""}" data-cmd="{e(s["cmd"])}"{act}>'
+            f'<div class="lcmd"><span class="ps1" aria-hidden="true">{ps}</span><span class="cmdtext">{e(s["cmd"])}</span></div>'
+            f"{out}{read}</div>")
+
+
+def lab_html(n):
+    """One lab: a terminal that reveals its steps, then the card with the answer, why it matters and the Red Hat difference."""
+    lab, b = labs.LABS[n], BITES[n]
+    k = len(lab["steps"])
+    chips = (chip(lab["where"], "s") + chip(lab["access"]) + chip(f'about {lab["minutes"]} min')
+             + chip(f'{k} steps'))
+    steps = "".join(_lab_step(s) for s in lab["steps"])
+    return (
+        f'<article class="lab" id="lab-{n:02d}" data-lab="{n:02d}" data-kind="{lab["kind"]}">'
+        f'<header class="lab-head"><span class="badge" aria-hidden="true">{n:02d}</span><div>'
+        f'<span class="eyebrow">Lab {n} · for bite {n}: {e(b["title"])}</span>'
+        f'<h4>{md(lab["title"])}</h4><div class="meta">{chips}</div>'
+        f'<p class="goal">{md(lab["goal"])}</p></div></header>'
+        '<div class="term labterm"><div class="term-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>'
+        f'<span class="who">{e(lab["host"])}</span><span class="prog">{k} steps</span>'
+        '<button type="button" class="tbtn" data-act="copy">Copy commands</button>'
+        '<button type="button" class="tbtn" data-act="reset">Reset</button></div>'
+        f'<div class="lscreen" tabindex="0" role="log" aria-label="Lab {n}: steps and output">{steps}'
+        f'<p class="lmsg" hidden></p><p class="ldone">Lab {n:02d} complete.</p></div>'
+        '<div class="entry"><span class="ps1" aria-hidden="true">$</span>'
+        f'<input type="text" id="lab-in-{n:02d}" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" '
+        f'aria-label="Lab {n}: type the next command" placeholder="type the command, or press Run">'
+        '<span class="nextact" hidden></span>'
+        '<button type="button" class="tbtn" data-act="show">Show</button>'
+        '<button type="button" class="tbtn primary" data-act="run">Run</button>'
+        '<button type="button" class="tbtn" data-act="all">Run all</button></div></div>'
+        '<div class="stepcard"><div class="sc-head"><span class="sc-step">Lab complete · now prove it</span>'
+        f'<span class="sc-cmd">{md(b["prove"])}</span></div><div class="sc-body">'
+        f'<div class="facet f-what"><h5>The answer</h5><p>{md(lab["answer"])}</p></div>'
+        f'<div class="facet f-why"><h5>Why it matters</h5><p>{md(lab["why"])}</p></div>'
+        f'<div class="facet f-value"><h5>What Red Hat does differently</h5><p>{md(lab["rh"])}</p></div>'
+        "</div></div>"
+        f'<p class="lab-foot"><span><b>On ECP, ask</b>{md(b["ask"])}</span>'
+        f'<a href="#b{n:02d}">Back to the bite {n} slide</a>'
+        f'<span class="src">Checked against: {e(lab["src"])}</span></p>'
+        "</article>")
+
+
 # ---------------------------------------------------------------------------------- slides
-def _slide(nav, group, inner, notes="", cls="", bite=None):
-    return dict(nav=nav, group=group, inner=inner, notes=notes, cls=cls, bite=bite)
+def _slide(nav, group, inner, notes="", cls="", bite=None, bites=None):
+    return dict(nav=nav, group=group, inner=inner, notes=notes, cls=cls, bite=bite, bites=bites or ([bite] if bite else []))
 
 
 def std(nav, group, eyebrow, title, body, lede=None, notes="", cls=""):
@@ -196,7 +256,7 @@ def bite(n, group, card=None, notes=""):
     b = BITES[n]
     head = ('<header class="slide-head">'
             f'<span class="eyebrow">{e(b["stage"])} · bite {n} of {TOTAL_BITES}</span>'
-            f'<div class="bitehead"><span class="bnum">{n:02d}</span><h2>{md(b["title"])}</h2></div></header>')
+            f'<div class="bitehead"><span class="bnum">{n:02d}</span><h2>{md(b["title"])}</h2>{labpill(n)}</div></header>')
     body = bite4(b["learn"], b["do"], b["prove"], b["ask"], b.get("cmds"))
     if card:
         body += icard(f"b{n:02d}", card["q"], card["who"], card.get("hint"), ref=f"Bite {n}", group=group)
@@ -209,9 +269,9 @@ def bite_pair(nav, group, eyebrow, numbers, extra="", notes=""):
     for n in numbers:
         b = BITES[n]
         o.append('<div class="bitepair">'
-                 f'<div class="bitehead"><span class="bnum">{n:02d}</span><h3>{md(b["title"])}</h3></div>'
+                 f'<div class="bitehead"><span class="bnum">{n:02d}</span><h3>{md(b["title"])}</h3>{labpill(n)}</div>'
                  + bite4(b["learn"], b["do"], b["prove"], b["ask"], b.get("cmds")) + "</div>")
     head = (f'<header class="slide-head"><span class="eyebrow">{e(eyebrow)}</span>'
             f"<h2>{md(nav)}</h2></header>")
     body = '<div class="bite2">' + "".join(o) + "</div>" + extra
-    return _slide(nav, group, head + f'<div class="slide-body">{body}</div>', notes, "")
+    return _slide(nav, group, head + f'<div class="slide-body">{body}</div>', notes, "", bites=[f"{n:02d}" for n in numbers])

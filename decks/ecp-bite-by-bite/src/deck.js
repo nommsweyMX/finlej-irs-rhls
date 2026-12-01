@@ -56,6 +56,21 @@
         railnav.appendChild(b);
       });
       markRail();
+    } else if(mode === 'labs'){
+      railnav.setAttribute('aria-label', 'Labs');
+      all('#labs .pgroup').forEach(function(g){
+        var h = document.createElement('div');
+        h.className = 'railgroup eyebrow'; h.textContent = g.querySelector('h3').textContent; railnav.appendChild(h);
+        all('.lab', g).forEach(function(l){
+          var b = navButton('L' + l.getAttribute('data-lab'), l.querySelector('h4').textContent, function(){
+            l.scrollIntoView({behavior: 'auto', block: 'start'});
+            setHash('lab' + l.getAttribute('data-lab'));
+          });
+          b.className += ' isbite';
+          railnav.appendChild(b);
+        });
+      });
+      railscroll.scrollTop = 0;
     } else {
       railnav.setAttribute('aria-label', mode === 'bites' ? 'Stages' : 'Sections');
       var h2 = document.createElement('div');
@@ -166,15 +181,15 @@
   if(mqDark.addEventListener) mqDark.addEventListener('change', paintTheme);
   if(window.MutationObserver){ new MutationObserver(paintTheme).observe(root, {attributes: true, attributeFilter: ['data-theme']}); }
 
-  /* ---------- views: deck, bites, instructor ---------- */
+  /* ---------- views: deck, bites, labs, instructor ---------- */
+  var MODES = ['deck', 'bites', 'labs', 'inst'];
   function setMode(m){
-    mode = (m === 'bites' || m === 'inst') ? m : 'deck';
-    $('deck').hidden = mode !== 'deck';
-    $('bites').hidden = mode !== 'bites';
-    $('inst').hidden = mode !== 'inst';
-    $('mode-deck').setAttribute('aria-pressed', String(mode === 'deck'));
-    $('mode-bites').setAttribute('aria-pressed', String(mode === 'bites'));
-    $('mode-inst').setAttribute('aria-pressed', String(mode === 'inst'));
+    mode = MODES.indexOf(m) > 0 ? m : 'deck';
+    if(mode !== 'deck' && document.fullscreenElement){ try { document.exitFullscreen(); } catch(e){} }
+    MODES.forEach(function(k){
+      $(k).hidden = mode !== k;
+      $('mode-' + k).setAttribute('aria-pressed', String(mode === k));
+    });
     $('clock').hidden = mode !== 'deck';
     $('notesToggle').hidden = mode !== 'deck';
     buildRail();
@@ -182,6 +197,7 @@
   }
   $('mode-deck').addEventListener('click', function(){ setMode('deck'); setHash(String(cur + 1)); });
   $('mode-bites').addEventListener('click', function(){ setMode('bites'); setHash('bites'); });
+  $('mode-labs').addEventListener('click', function(){ setMode('labs'); setHash('labs'); });
   $('mode-inst').addEventListener('click', function(){ setMode('inst'); setHash('instructor'); });
 
   /* ---------- graphic popout ---------- */
@@ -213,6 +229,7 @@
     else if(e.key === 's' || e.key === 'S'){ setView(root.getAttribute('data-view') === 'show' ? 'tell' : 'show'); }
     else if(e.key === 'n' || e.key === 'N'){ setNotes(notes.hidden); }
     else if(e.key === 'g' || e.key === 'G'){ openGfx(); }
+    else if((e.key === 'l' || e.key === 'L') && slides[cur].dataset.bite && $('lab-' + slides[cur].dataset.bite)){ location.hash = '#lab' + slides[cur].dataset.bite; }
     else if((e.key === 'f' || e.key === 'F') && !stacked()){ $('fs').click(); }
   });
 
@@ -295,6 +312,82 @@
     setTimeout(function(){ clearBtn.textContent = 'Clear answers'; }, 1400);
   });
 
+  /* ---------- labs: each terminal reveals its steps one at a time, then the answer card ---------- */
+  function norm(s){ return String(s).replace(/\s+/g, ' ').trim(); }
+  all('.lab').forEach(function(lab){
+    var steps = all('.lstep', lab), i = 0;
+    var entry = lab.querySelector('.entry'), input = entry.querySelector('input');
+    var prog = lab.querySelector('.prog'), msg = lab.querySelector('.lmsg'), nextact = lab.querySelector('.nextact');
+    var ps1 = entry.querySelector('.ps1'), card = lab.querySelector('.stepcard');
+    var bShow = entry.querySelector('[data-act="show"]'), bRun = entry.querySelector('[data-act="run"]');
+    var bCopy = lab.querySelector('[data-act="copy"]');
+    var typed = steps.filter(function(s){ return !s.hasAttribute('data-act'); });
+    if(!typed.length) bCopy.hidden = true;
+    function paint(){
+      var done = i >= steps.length;
+      prog.textContent = i + ' / ' + steps.length;
+      lab.classList.toggle('done', done);
+      entry.hidden = done;
+      if(done) return;
+      var act = steps[i].hasAttribute('data-act');
+      input.hidden = act; bShow.hidden = act; nextact.hidden = !act;
+      nextact.textContent = act ? steps[i].getAttribute('data-cmd') : '';
+      ps1.textContent = act ? '\u2192' : '$';
+      bRun.textContent = act ? 'Show what you see' : 'Run';
+    }
+    function say(text){ msg.textContent = text; msg.hidden = !text; }
+    function run(quiet){
+      if(i >= steps.length) return;
+      say('');
+      var s = steps[i];
+      s.classList.add('on'); i++; input.value = '';
+      paint();
+      if(!quiet) (i >= steps.length ? card : s).scrollIntoView({behavior: 'auto', block: 'nearest'});
+    }
+    function reset(){
+      steps.forEach(function(s){ s.classList.remove('on'); });
+      i = 0; input.value = ''; say(''); paint();
+    }
+    function submit(){
+      if(i >= steps.length) return;
+      if(!input.value.trim() || norm(input.value) === norm(steps[i].getAttribute('data-cmd'))){ run(); return; }
+      say('That is not the command for this step, and this terminal only runs the lab\u2019s own steps. Press Show to fill it in, or Run.');
+      input.select();
+    }
+    lab.addEventListener('click', function(e){
+      var b = e.target.closest ? e.target.closest('button[data-act]') : null;
+      if(!b) return;
+      var a = b.getAttribute('data-act');
+      if(a === 'run'){ input.value = ''; run(); }
+      else if(a === 'all'){ while(i < steps.length) run(true); card.scrollIntoView({behavior: 'auto', block: 'nearest'}); }
+      else if(a === 'show'){ if(i < steps.length){ input.value = steps[i].getAttribute('data-cmd'); input.focus(); } }
+      else if(a === 'reset'){ reset(); }
+      else if(a === 'copy'){
+        var text = typed.map(function(s){ return s.getAttribute('data-cmd'); }).join('\n');
+        var flash = function(label){ b.textContent = label; setTimeout(function(){ b.textContent = 'Copy commands'; }, 1500); };
+        try {
+          if(navigator.clipboard && navigator.clipboard.writeText){
+            navigator.clipboard.writeText(text).then(function(){ flash('Copied'); }, function(){ flash('Copy failed'); });
+          } else { flash('Copy failed'); }
+        } catch(err){ flash('Copy failed'); }
+      }
+    });
+    input.addEventListener('keydown', function(e){
+      if(e.key === 'Enter'){ e.preventDefault(); submit(); }
+      else if(e.key === 'Tab' && !e.shiftKey && input.value.trim() && i < steps.length){
+        e.preventDefault(); input.value = steps[i].getAttribute('data-cmd');
+      }
+    });
+    paint();
+  });
+  function setLabs(open){
+    root.setAttribute('data-labs', open ? 'open' : 'live');
+    $('labs-open').setAttribute('aria-pressed', String(open));
+    $('labs-open').textContent = open ? 'Back to step by step' : 'Show every step and answer';
+  }
+  $('labs-open').addEventListener('click', function(){ setLabs(root.getAttribute('data-labs') !== 'open'); });
+  setLabs(false);
+
   /* ---------- start ---------- */
   var stored = getS('ecp-deck-theme');
   if(stored === 'dark' || stored === 'light') root.setAttribute('data-theme', stored);
@@ -307,15 +400,27 @@
     var h = location.hash || '', m;
     if(h === '#bites'){ setMode('bites'); return; }
     if(h === '#instructor'){ setMode('inst'); return; }
-    setMode('deck');
-    if((m = /^#(\d+)$/.exec(h))){ go(parseInt(m[1], 10) - 1, true); }
-    else if((m = /^#b(\d+)$/i.exec(h))){
-      var want = pad(parseInt(m[1], 10)), idx = 0;
-      slides.forEach(function(s, n){ if(s.dataset.bite === want) idx = n; });
-      go(idx, true);
-    } else {
-      cur = 0; sync();
+    if(h === '#labs'){ setMode('labs'); return; }
+    if((m = /^#lab(\d+)$/i.exec(h))){
+      var lab = $('lab-' + pad(parseInt(m[1], 10)));
+      setMode('labs');
+      if(lab) requestAnimationFrame(function(){ lab.scrollIntoView({behavior: 'auto', block: 'start'}); });
+      return;
     }
+    var was = mode, target = -1;
+    setMode('deck');
+    if((m = /^#(\d+)$/.exec(h))){ target = parseInt(m[1], 10) - 1; }
+    else if((m = /^#b(\d+)$/i.exec(h))){
+      var want = pad(parseInt(m[1], 10));
+      target = 0;
+      slides.forEach(function(s, n){ if((' ' + (s.getAttribute('data-bites') || '') + ' ').indexOf(' ' + want + ' ') >= 0) target = n; });
+    }
+    if(target < 0){ cur = 0; sync(); }
+    else if(was !== 'deck' && stacked()){
+      cur = Math.max(0, Math.min(slides.length - 1, target)); sync();
+      window.scrollTo(0, window.scrollY);
+      requestAnimationFrame(function(){ go(target, true); });
+    } else { go(target, true); }
   }
   window.addEventListener('hashchange', applyHash);
   if(mqSmall.addEventListener) mqSmall.addEventListener('change', function(){ fit(); if(mode === 'deck') go(cur, true); });
