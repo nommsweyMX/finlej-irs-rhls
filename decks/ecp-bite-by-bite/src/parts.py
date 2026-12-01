@@ -1,8 +1,11 @@
 """HTML building blocks for the ECP bite-by-bite deck."""
 import html
+import json
 import re
 
+import clicks
 import labs
+import mockui
 
 ICARDS = []   # every instructor card, in deck order: dict(id, ref, group, q, who, hint, label)
 BITES = {}    # bite number -> dict(title, stage, learn, do, cmds, prove, ask, src)
@@ -180,19 +183,74 @@ def _lab_step(s):
             f"{out}{read}</div>")
 
 
+KIND = {"click": "Mouse", "type": "Keys", "look": "Look", "note": "No click"}
+
+
+def click_list(n):
+    """The web-UI track as text: every click in order, under the step of the lab it stands in for.
+    It is the transcript of the drawn screens, and all there is when the script is off."""
+    fl = clicks.FLOWS[n]
+    o, cur = ['<ol class="clist">'], None
+    for k, f in enumerate(fl.frames):
+        if f["p"] != cur:
+            if cur is not None:
+                o.append("</ol></li>")
+            cur = f["p"]
+            ph = fl.phases[cur]
+            cmd = f'<code>{e(ph["c"])}</code>' if ph["c"] else ""
+            o.append(f'<li class="cph"><span class="cpt">{e(ph["t"])}</span>{cmd}<ol>')
+        see = ""
+        if f["see"]:
+            see = '<ul class="see">' + "".join(f'<li class="hl">{e(s[3:])}</li>' if s.startswith("!! ") else f"<li>{e(s)}</li>"
+                                               for s in f["see"]) + "</ul>"
+        note = f'<span class="cn">{mockui.md(f["n"])}</span>' if f["n"] else ""
+        o.append(f'<li data-f="{k}" class="k-{f["k"]}"><span class="ck">{KIND[f["k"]]}</span>'
+                 f'<span class="ct">{mockui.md(f["c"])}</span>{see}{note}</li>')
+    o.append("</ol></li></ol>")
+    return "".join(o)
+
+
+def click_track(n):
+    """The second track of a lab: the same steps in the web UI, as drawn screens with a pointer, and as a list."""
+    fl = clicks.FLOWS[n]
+    k = len(fl.frames)
+    blob = json.dumps(fl.data(), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    return (
+        f'<section class="ctrack" aria-label="Lab {n} in the web UI">'
+        '<div class="cstage"><div class="chead"><div class="cbar"><span class="cphase"></span>'
+        f'<span class="cprog">1 / {k}</span>'
+        '<button type="button" class="tbtn" data-c="prev">← Back</button>'
+        '<button type="button" class="tbtn primary" data-c="next">Next →</button>'
+        '<button type="button" class="tbtn" data-c="play" aria-pressed="false">Play</button>'
+        '<button type="button" class="tbtn" data-c="reset">Restart</button></div>'
+        '<p class="ccap" aria-live="polite"></p></div>'
+        '<div class="mock" aria-hidden="true"><div class="m-bar"><span class="dots"><i></i><i></i><i></i></span>'
+        '<span class="m-url" data-hit="url"></span><span class="m-tag"></span></div>'
+        '<div class="m-win"></div><span class="m-ptr off"></span></div></div>'
+        f'<h5 class="clist-h">The clicks, in order · {k} moves</h5>{click_list(n)}'
+        f'<p class="cbasis">A drawing of the screen, not a screenshot. {e(fl.basis)}</p>'
+        f'<script type="application/json" class="cdata">{blob}</script>'
+        "</section>")
+
+
 def lab_html(n):
-    """One lab: a terminal that reveals its steps, then the card with the answer, why it matters and the Red Hat difference."""
+    """One lab, two tracks. A terminal that reveals its steps, or the same steps as clicks in the web UI;
+    then the card with the answer, why it matters and the Red Hat difference."""
     lab, b = labs.LABS[n], BITES[n]
     k = len(lab["steps"])
     chips = (chip(lab["where"], "s") + chip(lab["access"]) + chip(f'about {lab["minutes"]} min')
              + chip(f'{k} steps'))
     steps = "".join(_lab_step(s) for s in lab["steps"])
+    ui = n in clicks.FLOWS
+    tracks = (f'<div class="tracks" role="group" aria-label="Lab {n}: how to do it">'
+              '<button type="button" class="trk" data-track="term" aria-pressed="true">Terminal</button>'
+              '<button type="button" class="trk" data-track="ui" aria-pressed="false">Web UI clicks</button></div>') if ui else ""
     return (
-        f'<article class="lab" id="lab-{n:02d}" data-lab="{n:02d}" data-kind="{lab["kind"]}">'
+        f'<article class="lab" id="lab-{n:02d}" data-lab="{n:02d}" data-kind="{lab["kind"]}" data-track="term">'
         f'<header class="lab-head"><span class="badge" aria-hidden="true">{n:02d}</span><div>'
         f'<span class="eyebrow">Lab {n} · for bite {n}: {e(b["title"])}</span>'
         f'<h4>{md(lab["title"])}</h4><div class="meta">{chips}</div>'
-        f'<p class="goal">{md(lab["goal"])}</p></div></header>'
+        f'<p class="goal">{md(lab["goal"])}</p></div></header>{tracks}'
         '<div class="term labterm"><div class="term-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>'
         f'<span class="who">{e(lab["host"])}</span><span class="prog">{k} steps</span>'
         '<button type="button" class="tbtn" data-act="copy">Copy commands</button>'
@@ -206,6 +264,7 @@ def lab_html(n):
         '<button type="button" class="tbtn" data-act="show">Show</button>'
         '<button type="button" class="tbtn primary" data-act="run">Run</button>'
         '<button type="button" class="tbtn" data-act="all">Run all</button></div></div>'
+        + (click_track(n) if ui else "") +
         '<div class="stepcard"><div class="sc-head"><span class="sc-step">Lab complete · now prove it</span>'
         f'<span class="sc-cmd">{md(b["prove"])}</span></div><div class="sc-body">'
         f'<div class="facet f-what"><h5>The answer</h5><p>{md(lab["answer"])}</p></div>'

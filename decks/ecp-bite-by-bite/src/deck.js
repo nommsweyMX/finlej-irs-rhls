@@ -194,6 +194,7 @@
     $('notesToggle').hidden = mode !== 'deck';
     buildRail();
     if(mode === 'deck'){ fit(); } else { window.scrollTo(0, 0); }
+    if(mode === 'labs') all('.lab').forEach(function(l){ if(l._ui) l._ui.resize(); });
   }
   $('mode-deck').addEventListener('click', function(){ setMode('deck'); setHash(String(cur + 1)); });
   $('mode-bites').addEventListener('click', function(){ setMode('bites'); setHash('bites'); });
@@ -380,6 +381,207 @@
     });
     paint();
   });
+  /* ---------- labs, second track: the same steps in the web UI.
+     Python wrote every screen (mockui.py). This swaps the pieces in, moves the pointer, and keeps the list in step. ---------- */
+  var SHARED = null;
+  try { SHARED = JSON.parse($('click-shared').textContent); } catch(e){ SHARED = null; }
+  var PTR = '<svg viewBox="0 0 22 22" width="22" height="22"><path d="M3 2l14.5 7.6-6.3 1.9 3.9 6.6-2.5 1.5-3.9-6.6-4.6 4.6z" fill="#fff" stroke="#111" stroke-width="1.3" stroke-linejoin="round"/></svg>';
+  function hitIn(root, key){
+    if(!root || !key) return null;
+    var els = root.querySelectorAll('[data-hit]');
+    for(var n = 0; n < els.length; n++){ if(els[n].getAttribute('data-hit') === key) return els[n]; }
+    return null;
+  }
+  function setTrack(lab, track){
+    if(!lab.querySelector('.ctrack') || !SHARED) track = 'term';
+    lab.setAttribute('data-track', track);
+    all('.trk', lab).forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-track') === track)); });
+    if(lab._ui){ if(track === 'ui') lab._ui.open(); else lab._ui.stop(); }
+  }
+  all('.lab').forEach(function(lab){
+    var box = lab.querySelector('.ctrack');
+    if(!box || !SHARED) return;
+    var raw = box.querySelector('script.cdata'), D = null;
+    var stage = box.querySelector('.cstage'), chead = box.querySelector('.chead');
+    var mock = box.querySelector('.mock'), win = mock.querySelector('.m-win'), ptr = mock.querySelector('.m-ptr');
+    var url = mock.querySelector('.m-url'), tag = mock.querySelector('.m-tag');
+    var cap = box.querySelector('.ccap'), cphase = box.querySelector('.cphase'), cprog = box.querySelector('.cprog');
+    var bPrev = box.querySelector('[data-c="prev"]'), bNext = box.querySelector('[data-c="next"]'), bPlay = box.querySelector('[data-c="play"]');
+    var items = all('.clist li[data-f]', box), phases = all('.cph', box);
+    var i = 0, timer = null, sized = 0, opened = false;
+    ptr.innerHTML = PTR;
+    stage.setAttribute('tabindex', '0');
+    function data(){
+      if(!D){ try { D = JSON.parse(raw.textContent); } catch(e){ D = {parts: [], frames: []}; } }
+      return D;
+    }
+    function part(k){ return k >= 0 ? (data().parts[k] || '') : ''; }
+    /* draw one frame; returns the element the pointer belongs on, if there is one */
+    function build(f){
+      var page = '<div class="m-main">' + '<div class="m-head">' + part(f.hd) + '</div><div class="m-body">' + part(f.bd) + '</div></div>';
+      var h;
+      if(f.a === 'ocp'){
+        page = '<div class="m-main">' + (f.pj ? '<div class="m-proj"><span data-hit="proj">Project: <b></b><i>▾</i></span></div>' : '')
+          + '<div class="m-head">' + part(f.hd) + '</div><div class="m-body">' + part(f.bd) + '</div></div>';
+        h = '<div class="m-mast">' + SHARED.mast + '</div><div class="m-app"><div class="m-nav" data-hit="navbox">' + (SHARED.nav[f.ro] || '') + '</div>' + page + '</div>';
+      } else if(f.a === 'pd'){ h = '<div class="m-app pd">' + part(f.ch) + page + '</div>'; }
+      else if(f.a === 'site'){ h = part(f.ch) + page; }
+      else { h = '<div class="m-none">No click path for this step</div>'; }
+      var ov = f.ov, dim = ov && (ov.k === 'modal' || ov.un >= 0);
+      h += '<div class="m-ov' + (dim ? ' dim' : '') + '">' + (ov ? ((ov.un >= 0 ? part(ov.un) : '') + part(ov.p)) : '') + '</div>';
+      win.style.minHeight = '';
+      win.innerHTML = h;
+      mock.classList.toggle('isnote', f.a === 'note');
+      mock.classList.toggle('navhit', /^nav/.test(f.h));
+      url.textContent = f.u || '';
+      url.classList.remove('m-hit'); url.classList.remove('m-see');
+      tag.textContent = f.ill ? 'Illustrative · labels not checked' : '';
+      if(f.a === 'ocp'){
+        var u = win.querySelector('.m-user u'); if(u) u.textContent = f.us || '';
+        var pb = win.querySelector('.m-proj b'); if(pb) pb.textContent = f.pj;
+        all('.m-ns', win).forEach(function(s){ s.classList.toggle('open', s.getAttribute('data-sec') === f.nv[0]); });
+        var cur = hitIn(win.querySelector('.m-nav'), 'navi:' + f.nv[1]); if(cur) cur.classList.add('on');
+      }
+      var layer = win.querySelector('.m-ov'), menu = layer.querySelector('.m-menu'), modal = layer.querySelector('.m-modal'), need = 0;
+      if(modal) need = modal.offsetTop + modal.offsetHeight + 18;
+      if(menu && ov){
+        var a = hitIn(layer, ov.at) || hitIn(mock, ov.at);
+        if(a){
+          var wr = win.getBoundingClientRect(), r = a.getBoundingClientRect();
+          var left = r.left - wr.left, top = r.bottom - wr.top + 3, mw = menu.offsetWidth;
+          if(left + mw > wr.width - 6) left = Math.max(6, r.right - wr.left - mw);
+          menu.style.left = left + 'px'; menu.style.top = top + 'px';
+          need = Math.max(need, top + menu.offsetHeight + 10);
+        }
+      }
+      if(need > win.offsetHeight) win.style.minHeight = need + 'px';
+      var t = f.h ? (hitIn(layer, f.h) || hitIn(mock, f.h)) : null;
+      if(f.h && !t) mock.setAttribute('data-miss', f.h); else mock.removeAttribute('data-miss');
+      if(t){
+        /* a target inside a strip that scrolls sideways: bring it into the strip's view */
+        for(var p = t.parentNode; p && p !== mock; p = p.parentNode){
+          if(p.scrollWidth > p.clientWidth + 2){
+            var pr = p.getBoundingClientRect(), tr = t.getBoundingClientRect();
+            p.scrollLeft += (tr.left - pr.left) - (p.clientWidth - tr.width) / 2;
+          }
+        }
+        t.classList.add(f.k === 'look' ? 'm-see' : 'm-hit');
+      }
+      return t;
+    }
+    function point(f, t, jump){
+      if(!t || f.k === 'look' || f.k === 'note'){ ptr.classList.add('off'); ptr.classList.remove('tap'); return; }
+      /* the tip goes just past the end of the words, so that it does not sit on what it points at */
+      var mr = mock.getBoundingClientRect(), r = t.getBoundingClientRect(), x, y, tr = null;
+      if(t.classList.contains('m-c') || t.classList.contains('m-r')){ x = r.left + 6; y = r.top + r.height / 2; }
+      else {
+        if(r.width >= 30 && document.createRange){ var range = document.createRange(); range.selectNodeContents(t); tr = range.getBoundingClientRect(); }
+        if(tr && tr.width){ x = Math.min(tr.right + 4, r.right - 4); y = Math.min(tr.top + tr.height * .6, r.bottom - 3); }
+        else { x = r.left + r.width / 2; y = r.top + r.height / 2; }
+      }
+      x -= mr.left; y -= mr.top;
+      if(jump || ptr.classList.contains('off')){ ptr.style.transition = 'none'; }
+      ptr.style.transform = 'translate(' + (x - 3) + 'px,' + (y - 2) + 'px)';
+      ptr.classList.remove('tap'); void ptr.offsetWidth;
+      ptr.style.transition = '';
+      ptr.classList.remove('off');
+      if(f.k === 'click') ptr.classList.add('tap');
+    }
+    function reveal(t){
+      var r = (t || mock).getBoundingClientRect(), top = chead.getBoundingClientRect().bottom + 10, bottom = window.innerHeight - 14;
+      if(r.bottom > bottom) window.scrollBy(0, Math.min(r.bottom - bottom + 24, r.top - top));
+      else if(r.top < top) window.scrollBy(0, r.top - top - 24);
+    }
+    /* on a wide screen, hold the window at the height of its tallest frame so that stepping does not move the page */
+    function size(){
+      var w = mock.clientWidth;
+      if(!w || w === sized) return;
+      sized = w; mock.style.minHeight = ''; cap.style.minHeight = '';
+      if(mqSmall.matches) return;
+      var max = 0, tall = 0;
+      data().frames.forEach(function(f, n){
+        build(f); max = Math.max(max, mock.offsetHeight);
+        cap.innerHTML = items[n] ? items[n].innerHTML : ''; tall = Math.max(tall, cap.offsetHeight);
+      });
+      mock.style.minHeight = max + 'px'; cap.style.minHeight = tall + 'px';
+    }
+    function draw(moved, jump){
+      var fs = data().frames;
+      if(!fs.length) return;
+      i = Math.max(0, Math.min(fs.length - 1, i));
+      var f = fs[i], t = build(f);
+      point(f, t, jump);
+      items.forEach(function(li, n){
+        li.classList.toggle('on', n <= i);
+        if(n === i) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+      });
+      phases.forEach(function(ph){ ph.classList.toggle('on', !!ph.querySelector('li.on')); });
+      cap.innerHTML = items[i] ? items[i].innerHTML : '';
+      var ph = items[i] ? items[i].closest('.cph') : null, title = ph && ph.querySelector('.cpt'), cmd = ph && ph.querySelector(':scope > code');
+      cphase.textContent = '';
+      if(title){ var b = document.createElement('b'); b.textContent = title.textContent; cphase.appendChild(b); }
+      if(cmd) cphase.appendChild(document.createTextNode('in place of  ' + cmd.textContent));
+      cprog.textContent = (i + 1) + ' / ' + fs.length;
+      bPrev.disabled = i === 0;
+      bNext.disabled = i === fs.length - 1;
+      if(i === fs.length - 1){ lab.classList.add('cdone'); stop(); }
+      if(moved) reveal(t);
+    }
+    function stop(){
+      if(timer){ clearInterval(timer); timer = null; }
+      bPlay.setAttribute('aria-pressed', 'false'); bPlay.textContent = 'Play';
+    }
+    function play(){
+      if(timer){ stop(); return; }
+      if(i >= data().frames.length - 1) i = -1;
+      bPlay.setAttribute('aria-pressed', 'true'); bPlay.textContent = 'Pause';
+      step(1, true);
+      timer = setInterval(function(){ step(1, true); }, 2300);
+    }
+    function step(d, auto){
+      if(!auto) stop();
+      i += d; draw(true);
+    }
+    box.addEventListener('click', function(e){
+      var b = e.target.closest ? e.target.closest('button[data-c]') : null;
+      if(b){
+        var c = b.getAttribute('data-c');
+        if(c === 'next') step(1); else if(c === 'prev') step(-1); else if(c === 'play') play();
+        else if(c === 'reset'){ stop(); i = 0; lab.classList.remove('cdone'); draw(true, true); }
+        return;
+      }
+      var li = e.target.closest ? e.target.closest('.clist li[data-f]') : null;
+      if(li && root.getAttribute('data-labs') === 'live'){ stop(); i = parseInt(li.getAttribute('data-f'), 10) || 0; draw(false); stage.scrollIntoView({behavior: 'auto', block: 'nearest'}); }
+    });
+    stage.addEventListener('keydown', function(e){
+      if(e.metaKey || e.ctrlKey || e.altKey) return;
+      if(e.key === 'ArrowRight'){ e.preventDefault(); step(1); }
+      else if(e.key === 'ArrowLeft'){ e.preventDefault(); step(-1); }
+    });
+    lab._ui = {
+      open: function(){ if(!opened){ opened = true; } size(); draw(false, true); },
+      stop: stop,
+      resize: function(){ if(lab.getAttribute('data-track') === 'ui' && mock.clientWidth){ size(); draw(false, true); } },
+      count: function(){ return data().frames.length; },
+      go: function(n){ stop(); i = n; draw(false, true); }
+    };
+  });
+  document.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.trk') : null;
+    if(b) setTrack(b.closest('.lab'), b.getAttribute('data-track'));
+  });
+  function setAllTracks(track){
+    all('.lab').forEach(function(l){ setTrack(l, track); });
+    $('labs-term').setAttribute('aria-pressed', String(track === 'term'));
+    $('labs-ui').setAttribute('aria-pressed', String(track === 'ui'));
+  }
+  $('labs-term').addEventListener('click', function(){ setAllTracks('term'); });
+  $('labs-ui').addEventListener('click', function(){ setAllTracks('ui'); });
+  var resizeTimer = null;
+  window.addEventListener('resize', function(){
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function(){ if(mode === 'labs') all('.lab').forEach(function(l){ if(l._ui) l._ui.resize(); }); }, 180);
+  });
   function setLabs(open){
     root.setAttribute('data-labs', open ? 'open' : 'live');
     $('labs-open').setAttribute('aria-pressed', String(open));
@@ -401,9 +603,10 @@
     if(h === '#bites'){ setMode('bites'); return; }
     if(h === '#instructor'){ setMode('inst'); return; }
     if(h === '#labs'){ setMode('labs'); return; }
-    if((m = /^#lab(\d+)$/i.exec(h))){
+    if((m = /^#lab(\d+)(ui)?$/i.exec(h))){
       var lab = $('lab-' + pad(parseInt(m[1], 10)));
       setMode('labs');
+      if(lab && m[2]) setTrack(lab, 'ui');
       if(lab) requestAnimationFrame(function(){ lab.scrollIntoView({behavior: 'auto', block: 'start'}); });
       return;
     }

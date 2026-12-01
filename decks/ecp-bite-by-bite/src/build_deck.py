@@ -6,19 +6,22 @@
     python3 build_deck.py --cards          lists the instructor cards and their ids
     python3 build_deck.py --local-fonts D  test builds only: load the Red Hat fonts from files under D
 
-Standard library only. Text lives in content.py, the labs in labs.py, pictures in graphics.py, markup helpers
-in parts.py, look and behaviour in deck.css and deck.js.
+Standard library only. Text lives in content.py, the labs in labs.py, their web-UI track in clicks.py (drawn with
+mockui.py), pictures in graphics.py, markup helpers in parts.py, look and behaviour in deck.css and deck.js.
 """
 import argparse
+import json
 import pathlib
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+import clicks    # noqa: E402
 import content   # noqa: E402
 import graphics  # noqa: E402
 import labs      # noqa: E402
+import mockui    # noqa: E402
 import parts     # noqa: E402
 from parts import e, md  # noqa: E402
 
@@ -88,16 +91,25 @@ def lablink(n):
 
 def labs_page():
     n = len(labs.LABS)
+    moves = sum(len(f.frames) for f in clicks.FLOWS.values())
     o = ['<div class="page-intro"><span class="eyebrow">Hands-on track</span><h2>A lab for every bite</h2>'
-         f"<p>{n} short labs, one for each bite. Each shows what to type or click, what comes back, and the line that carries "
-         "the answer. Press <b>Show</b> to see the next command and type it yourself, or <b>Run</b> to run it for you. After "
-         "the last step a card gives the answer, why it matters, and what Red Hat does differently.</p>"
+         f"<p>{n} short labs, one for each bite, each with two tracks. <b>Terminal</b> shows what to type, what comes back, and "
+         "the line that carries the answer: press <b>Show</b> to see the next command and type it yourself, or <b>Run</b> to run "
+         "it for you. <b>Web UI clicks</b> does the same steps with the mouse: a drawing of the screen with the pointer on each "
+         "click, one press of <b>Next</b> at a time, or <b>Play</b> to watch. After the last step a card gives the answer, why "
+         "it matters, and what Red Hat does differently.</p>"
          '<p class="note amber"><b>The commands are real. The output is representative.</b> It shows a lab cluster on OpenShift 4.21 '
          "and was written from Red Hat’s course text, the ParksMap workshop and the <code>oc</code> source. Nothing was captured "
          "from ECP or any IRS system, so names, addresses, ages and versions will differ in yours.</p>"
+         f'<p class="note amber"><b>The screens are drawings, not screenshots.</b> {moves} moves across the {n} labs. The web '
+         "console’s menu, tab, button and field names come from the console’s 4.21 source, so they should match a 4.21 cluster; "
+         "ECP may run another version. Screens of other sites are marked illustrative where their labels were not checked.</p>"
          '<p class="note">Run these in a lab or training cluster only. Never put IRS data, hostnames or configuration into '
          "a public sandbox or an AI tool.</p>"
-         '<div class="tools"><button type="button" class="ghost" id="labs-open" aria-pressed="false">Show every step and answer</button>'
+         '<div class="tools"><div class="viewseg" role="group" aria-label="Track for every lab">'
+         '<button type="button" id="labs-term" aria-pressed="true">All in the terminal</button>'
+         '<button type="button" id="labs-ui" aria-pressed="false">All as web UI clicks</button></div>'
+         '<button type="button" class="ghost" id="labs-open" aria-pressed="false">Show every step and answer</button>'
          "</div></div>"]
     for name, when, nums in content.STAGES:
         mine = [k for k in nums if k in labs.LABS]
@@ -168,6 +180,7 @@ def build(local_fonts=None):
     if "</script" in js.lower():
         raise SystemExit("deck.js must not contain a closing script tag")
     body = "".join(slide_html(s, i, n) for i, s in enumerate(slides, 1))
+    shared = json.dumps(mockui.SHARED, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     fonts = "" if local_fonts else FONTS
     page = f"""<!DOCTYPE html>
 <html lang="en" data-view="tell">
@@ -175,7 +188,7 @@ def build(local_fonts=None):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(TITLE)}</title>
-<meta name="description" content="{e(SUBTITLE)}. {n} slides, 28 bites, {len(labs.LABS)} labs, {len(parts.ICARDS)} cards for the instructor to answer.">
+<meta name="description" content="{e(SUBTITLE)}. {n} slides, 28 bites, {len(labs.LABS)} labs in the terminal and in the web UI, {len(parts.ICARDS)} cards for the instructor to answer.">
 <link rel="icon" href="{ICON}">
 {fonts}
 <style>
@@ -185,6 +198,7 @@ def build(local_fonts=None):
 </head>
 <body>
 {graphics.DEFS}
+<script type="application/json" id="click-shared">{shared}</script>
 <div class="shell">
 <aside class="rail">
 <div class="brandmark"><div class="bars" aria-hidden="true"><i></i><i></i><i></i></div><h1>ECP, one bite at a time</h1><p class="sub">{e(SUBTITLE)}</p></div>
@@ -234,7 +248,8 @@ def main():
     bites = sum(1 for s in slides if s["bite"])
     pictures = sum(1 for s in slides if "<figure" in s["inner"])
     print(f"{out}  {len(page.encode('utf-8')) / 1024:.0f} KB  {len(slides)} slides  {bites} bite slides  "
-          f"{len(labs.LABS)} labs  {len(parts.ICARDS)} instructor cards  {pictures} graphics")
+          f"{len(labs.LABS)} labs  {sum(len(f.frames) for f in clicks.FLOWS.values())} web-UI moves  "
+          f"{len(parts.ICARDS)} instructor cards  {pictures} graphics")
 
 
 if __name__ == "__main__":
