@@ -30,10 +30,11 @@ def _lines(text):
     return rows
 
 
-def S(cmd, out="", read="", act=False, wrap=None):
+def S(cmd, out="", read="", act=False, wrap=None, keep=1):
     """One step. act=True means a click or a browser action instead of a command.
-    wrap=True lets long lines of prose-like output fold instead of scrolling sideways; it is the default for actions."""
-    return dict(cmd=cmd, out=_lines(out), read=read, act=act, wrap=act if wrap is None else wrap)
+    wrap=True lets long lines of prose-like output fold instead of scrolling sideways; it is the default for actions.
+    keep is how many of the step's answer lines a still slide shows before it gives room to other steps."""
+    return dict(cmd=cmd, out=_lines(out), read=read, act=act, wrap=act if wrap is None else wrap, keep=keep)
 
 
 def L(n, title, kind, where, access, minutes, host, goal, steps, answer, why, rh, src):
@@ -445,7 +446,7 @@ NAME                        READY   STATUS             RESTARTS      AGE
 !! badtag-5c8d7f9b6-zx2lm      0/1     ImagePullBackOff   0             4m
 !! badconfig-7b6f5d4c9-q8w2n   0/1     CrashLoopBackOff   5 (41s ago)   4m
 !! lowmem-6d5c4b3a2-m4k7p      0/1     CrashLoopBackOff   5 (38s ago)   4m
-""", "The status word says where to look. Image trouble: the events. Crashing: the previous log, then the last state."),
+""", "The status word says where to look. Image trouble: the events. Crashing: the previous log, then the last state.", keep=3),
    S("oc describe pod badtag-5c8d7f9b6-zx2lm", r"""
 ~~ ...
 Events:
@@ -472,7 +473,7 @@ exiting with status 1
 """, "Cause: the container needed more than its 64Mi limit and was killed. Look for a leak before asking for more memory.")],
   "badtag: a tag that does not exist (“manifest unknown”). badconfig: a mistyped setting (the previous log). lowmem: a memory limit set too low (OOMKilled, exit code 137). One sentence each, with the line that proves it.",
   "Evidence first, and nothing changed yet. The evidence also names the owner: the first two are yours, and the third becomes a conversation if the project’s quota is what holds the limit down.",
-  "The status words and the events are Kubernetes’. One Red Hat addition helps exactly here: `oc debug` starts a throwaway copy of a failing pod with a shell, so you can look inside without touching the original. It creates a pod, so use it in the lab, or with your team’s say-so.",
+  "The status words and events are Kubernetes’. One Red Hat addition helps here: `oc debug` starts a throwaway copy of a failing pod with a shell, to look inside without touching the original. It creates a pod: lab only, or with your team’s say-so.",
   "Level-Up guide, appendix A; DO180 guided exercise 3.6 (4.18 edition)")
 
 L(16, "Let the cluster show you where your zone ends", "cli", CLUSTER, PROJ, 5, TERM,
@@ -747,9 +748,9 @@ Groups: system:cluster-admins
 
 L(26, "Close a project, then open one path", "cli", CLUSTER, "Admin of two lab projects", 10, TERM,
   "Start from the default, where everything can talk to everything, then close a project and open exactly one way in.",
-  [S("oc exec -n team-b deployment/client -- curl -s -m 5 -o /dev/null -w '%{http_code}\\n' http://hello.team-a.svc:8080", r"""
+  [S("oc exec -n team-b deploy/client -- curl -s -m 5 -o /dev/null -w '%{http_code}\\n' hello.team-a:8080", r"""
 !! 200
-""", "By default every pod can reach every pod, in any project."),
+""", "By default every pod can reach every pod, in any project. hello.team-a is the Service named hello in the project team-a."),
    S("cat deny-all.yaml", r"""
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -761,7 +762,7 @@ spec:
    S("oc apply -n team-a -f deny-all.yaml", r"""
 networkpolicy.networking.k8s.io/deny-all created
 """, "team-a is now closed to all incoming traffic."),
-   S("oc exec -n team-b deployment/client -- curl -s -m 5 -o /dev/null -w '%{http_code}\\n' http://hello.team-a.svc:8080", r"""
+   S("oc exec -n team-b deploy/client -- curl -s -m 5 -o /dev/null -w '%{http_code}\\n' hello.team-a:8080", r"""
 000
 !! command terminated with exit code 28
 """, "No answer within five seconds. Exit code 28 is curl’s timeout."),
@@ -779,7 +780,7 @@ spec:
 !!           kubernetes.io/metadata.name: team-b
 networkpolicy.networking.k8s.io/allow-from-team-b created
 """, "One path: pods in team-b may come in. Nobody else."),
-   S("oc exec -n team-b deployment/client -- curl -s -m 5 -o /dev/null -w '%{http_code}\\n' http://hello.team-a.svc:8080", r"""
+   S("oc exec -n team-b deploy/client -- curl -s -m 5 -o /dev/null -w '%{http_code}\\n' hello.team-a:8080", r"""
 !! 200
 """, "team-b is back in. Now open hello’s route in a browser: on most clusters it fails, because deny-all also shut out the platform’s routers. One more policy lets them in.")],
   "By default everything can talk to everything. A deny-all closes a project, and one more rule opens exactly one path. Forget the platform’s routers and your own route stops answering.",
@@ -790,22 +791,22 @@ networkpolicy.networking.k8s.io/allow-from-team-b created
 L(27, "Find an operator, its channel and its version", "cli", CLUSTER, READER, 6, TERM,
   "Read, without changing anything, which add-on is installed, where its updates come from, and whether one is waiting.",
   [S("oc get subscriptions.operators.coreos.com -A", r"""
-NAMESPACE             NAME                              PACKAGE                           SOURCE             CHANNEL
-!! openshift-operators   openshift-pipelines-operator-rh   openshift-pipelines-operator-rh   redhat-operators   latest
+NAMESPACE           NAME              PACKAGE           SOURCE             CHANNEL
+!! openshift-logging   cluster-logging   cluster-logging   redhat-operators   stable-6.2
 """, "An installed add-on operator, the catalog it came from, and the channel it follows for updates."),
-   S("oc get csv -n openshift-operators", r"""
-NAME                                      DISPLAY                       VERSION   REPLACES                                  PHASE
-!! openshift-pipelines-operator-rh.v1.20.0   Red Hat OpenShift Pipelines   1.20.0    openshift-pipelines-operator-rh.v1.19.3   Succeeded
+   S("oc get csv -n openshift-logging", r"""
+NAME                     DISPLAY                     VERSION   REPLACES                 PHASE
+!! cluster-logging.v6.2.3   Red Hat OpenShift Logging   6.2.3     cluster-logging.v6.2.2   Succeeded
 """, "The version running now, and the one it replaced."),
-   S("oc get installplans -n openshift-operators", r"""
-NAME            CSV                                       APPROVAL   APPROVED
-install-7hk2p   openshift-pipelines-operator-rh.v1.20.0   Manual     true
-!! install-q9d4z   openshift-pipelines-operator-rh.v1.20.1   Manual     false
+   S("oc get installplans -n openshift-logging", r"""
+NAME            CSV                      APPROVAL   APPROVED
+install-7hk2p   cluster-logging.v6.2.3   Manual     true
+!! install-q9d4z   cluster-logging.v6.2.4   Manual     false
 """, "An update exists and is waiting. Manual approval means a person decides when."),
    S("oc get clusterversion -o jsonpath='{.items[0].spec.channel}{\"\\n\"}'", r"""
 !! stable-4.21
 """, "The platform follows a channel too. Stable is the one for production.")],
-  "Operator: OpenShift Pipelines, from the redhat-operators catalog, on the channel named latest, at 1.20.0. An update to 1.20.1 is waiting for a person to approve it.",
+  "Operator: OpenShift Logging, from the redhat-operators catalog, on the stable-6.2 channel, at version 6.2.3. An update to 6.2.4 is waiting for a person to approve it.",
   "On a shared platform an update touches every tenant at once. That is why it waits for a named person and a planned window, and why you ask before you assume.",
   "Two managed update paths. The Cluster Version Operator moves the platform along paths Red Hat has tested. The Operator Lifecycle Manager moves add-ons along channels their vendors publish. Either one can wait for a person’s approval.",
   "DO280 chapters 7 and 9 (4.18 edition); Operator Lifecycle Manager 4.21 definitions for the columns")

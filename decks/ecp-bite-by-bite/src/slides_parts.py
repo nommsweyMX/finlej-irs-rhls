@@ -249,5 +249,5 @@ def bite_pair(nav, group, eyebrow, numbers, extra="", notes=""):
     body = '<div class="bite2">' + "".join(o) + "</div>" + extra
     s = _slide(nav, group, head + f'<div class="body">{body}</div>',
                (notes + (" Sources: " + "; ".join(src) + "." if src else "")).strip(), "", None, "pair")
-    s.update(eyebrow=eyebrow, title=nav)
+    s.update(eyebrow=eyebrow, title=nav, numbers=list(numbers))
     return s

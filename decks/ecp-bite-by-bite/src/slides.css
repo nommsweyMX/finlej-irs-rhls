@@ -94,6 +94,24 @@ table { width: 100%; font-size: 24px; color: #1B1211; }
 .bpair .bcell { padding: 14px 20px 16px; gap: 6px; }
 .bpair .bcell .bt { font-size: 24px; line-height: 1.3; }
 
+/* lab slides: the commands with the lines that carry the answer, then the answer, why it matters, and the Red Hat difference */
+.labslide { gap: 28px; }
+.labslide .head { gap: 10px; }
+.lterm { background: #120D0C; border-radius: 14px; padding: 22px 28px 24px; display: flex; flex-direction: column; }
+.tl { font-family: 'Red Hat Mono', 'Courier New', monospace; font-size: 24px; line-height: 1.32; color: #E8DFDC; white-space: pre; }
+.tl.c { font-weight: 700; color: #FFFFFF; white-space: normal; }
+.tl.c .ps { color: #4FC1A0; }
+.tl.hl { color: #7FE3C4; font-weight: 600; }
+.tl.w { white-space: normal; }
+.tl.dim { color: #A8958F; }
+.lfacets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.lf { background: #FFFDFC; border: 2px solid #E6DDDA; border-radius: 12px; padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 6px; }
+.lf.rh { background: #FBEAE8; border-color: #CC0000; }
+.lf.ans .tag { color: #1E7A55; font-weight: 700; }
+.lf.why .tag { color: #8A5A08; font-weight: 700; }
+.lf.rh .tag { color: #A30000; font-weight: 700; }
+.lf .lx { font-size: 24px; line-height: 1.26; color: #1B1211; }
+
 /* cards for the instructor to answer */
 .icard { background: #F8EFDC; border: 2px solid #8A5A08; border-radius: 10px; padding: 18px 26px 22px; display: flex; flex-direction: column; gap: 10px; }
 .icard .tag { color: #8A5A08; font-weight: 700; }

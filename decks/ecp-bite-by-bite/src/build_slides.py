@@ -4,6 +4,7 @@
     python3 build_slides.py                 writes ../build/slides/project/{deck.json,deck.css,slides/*.html}
     python3 build_slides.py --out DIR       writes somewhere else
     python3 build_slides.py --preview FILE [--local-fonts D]   also writes one page that shows every slide
+    python3 build_slides.py --index FILE    keep a deck's own index: only new slides are added to its order
 
 The output is the set of content files a Slides deck keeps: an index, one shared stylesheet and one file
 per slide. content.py is loaded with slides_parts.py and slides_graphics.py standing in for parts.py and
@@ -11,7 +12,8 @@ graphics.py, so the words, the order and the instructor cards are the same in bo
 
 What differs from the HTML deck, because a slide is fixed, has no script and keeps text at 24px or more:
 an instructor card is a box to type into; "what we know" and the source line are in the speaker notes;
-a card that does not fit beside its content gets the next slide to itself; the operators slide is two.
+a card that does not fit beside its content gets the next slide to itself; the operators slide is two;
+and each lab is one still slide after its bite, showing the commands and the lines that carry the answer.
 """
 import argparse
 import datetime
@@ -23,6 +25,7 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+import labs             # noqa: E402
 import slides_graphics  # noqa: E402
 import slides_parts     # noqa: E402
 
@@ -142,6 +145,100 @@ def expand(s):
     return [first, table]
 
 
+TERM_COLS = 108     # characters of 24px mono that fit across the terminal box (it holds 111)
+FACET_COLS = 43     # characters of 24px text on one line of an answer box, an estimate checked in the preview
+WRAP_ROWS = 3       # a long line of output may fold over this many rows before it is cut
+ROWS_BACK = {9: 1}  # labs whose answer boxes run a line longer than the estimate: terminal rows to give back
+
+
+def _line(text):
+    """One line of output as (text, rows, folds). A line too long for the box folds, with its runs of spaces closed up."""
+    if len(text) <= TERM_COLS - 2:
+        return (text, 1, False)
+    text = re.sub(r"\s+", " ", text).strip()
+    limit = WRAP_ROWS * (TERM_COLS - 6)
+    if len(text) > limit:
+        text = text[:limit].rstrip() + "…"
+    return (text, -(-(len(text) + 2) // (TERM_COLS - 6)), True)
+
+
+def lab_rows(lab, budget):
+    """The terminal of a lab slide: every command, then as much of the output as fits, in this order:
+    the answer lines a step keeps together, the other answer lines one step at a time, the headings of
+    tables, and last the plain lines around them. Lines stay in the order the command printed them."""
+    steps = []
+    for s in lab["steps"]:
+        mark = "→ " if s["act"] else "$ "
+        out = [dict(cls=c, line=_line(t), on=False) for c, t in s["out"]]
+        hl = [o for o in out if o["cls"] == "hl"]
+        table = bool(hl) and not s["wrap"] and out[0]["cls"] == "" and out[0]["line"][0].strip() and out[0]["line"][0] == out[0]["line"][0].upper()
+        steps.append(dict(mark=mark, cmd=s["cmd"], rows=-(-len(mark + s["cmd"]) // TERM_COLS), out=out, hl=hl,
+                          head=out[0] if table else None, keep=s.get("keep", 1)))
+    used = sum(st["rows"] for st in steps)
+
+    def take(o):
+        nonlocal used
+        if o["on"] or used + o["line"][1] > budget:
+            return False
+        o["on"] = True
+        used += o["line"][1]
+        return True
+
+    for st in steps:
+        for o in st["hl"][:st["keep"]]:
+            take(o)
+    for k in range(max((len(st["hl"]) for st in steps), default=0)):
+        for st in steps:
+            if k < len(st["hl"]) and all(o["on"] for o in st["hl"][:k]):
+                take(st["hl"][k])
+    for st in steps:
+        if st["head"] and any(o["on"] for o in st["hl"]):
+            take(st["head"])
+    for st in steps:                                   # room left: the plain lines, while they still fit
+        for o in st["out"]:
+            if o["cls"] == "" and o["line"][0].strip() and not o["line"][2]:
+                if not take(o):
+                    break
+    rows = []
+    for st in steps:
+        rows.append(("c", st["mark"], st["cmd"]))
+        for o in st["out"]:
+            if o["on"]:
+                kind = ("hl" if o["cls"] == "hl" else "dim") + ("w" if o["line"][2] else "")
+                rows.append((kind, "> " if o["cls"] == "hl" else "  ", o["line"][0]))
+    return rows, used
+
+
+def lab_slide(n, group):
+    lab, b = labs.LABS[n], P.BITES[n]
+    flines = max(-(-len(lab[k]) // FACET_COLS) for k in ("answer", "why", "rh"))
+    budget = int((824 - 85 - 28 - 24 - (77 + flines * 30.3) - 46 - 24) // 31.7)    # 24px kept spare
+    budget -= ROWS_BACK.get(n, 0)
+    rows, used = lab_rows(lab, budget)
+    term = []
+    for kind, mark, text in rows:
+        if kind == "c":
+            term.append(f'<p class="tl c"><span class="ps">{P.e(mark)}</span>{P.e(text)}</p>')
+        elif kind.endswith("w"):
+            term.append(f'<p class="tl {kind[:-1]} w">{P.e(mark + text)}</p>')
+        else:
+            term.append(f'<p class="tl {kind}">{P.e(mark + text).replace(" ", chr(160))}</p>')
+    facets = "".join(f'<div class="lf {cls}"><p class="tag">{tag}</p><p class="lx">{P.md(lab[key])}</p></div>'
+                     for cls, tag, key in (("ans", "The answer", "answer"), ("why", "Why it matters", "why"),
+                                           ("rh", "What Red Hat does differently", "rh")))
+    inner = (f'<div class="head"><p class="eyebrow">Lab {n:02d} · bite {n} · representative output · {P.e(lab["access"])}</p>'
+             f'<h3>{P.md(lab["title"])}</h3></div>'
+             f'<div class="body"><div class="lterm">{"".join(term)}</div><div class="lfacets">{facets}</div></div>')
+    steps = " ".join(f'{i}. {s["cmd"]} {s["read"]}' for i, s in enumerate(lab["steps"], 1))
+    notes = (f'Lab for bite {n}: {b["title"]}. {lab["goal"]} Where: {lab["where"]}. Who can run it: {lab["access"]}. '
+             f'Steps and what each shows: {steps} '
+             "The commands are real. The output is representative of a lab cluster on OpenShift 4.21 and was not captured "
+             "from ECP or any IRS system; the slide shows only the lines that carry the answer, and the Labs view of the HTML "
+             f'deck shows every line. On ECP, ask: {b["ask"]} Checked against: {lab["src"]}.')
+    return dict(nav=f'Lab {n:02d}: {lab["title"]}', group=group, inner=inner, notes=notes, cls="labslide", bite=None, kind="lab",
+                id=f"lab-{n:02d}", rows=used, budget=budget)
+
+
 def prep_slide():
     rows = "".join(f'<div class="check wide"><div class="cbox"></div><p class="cx">{P.md(t)}</p></div>' for t in content.PREP)
     inner = ('<div class="head"><p class="eyebrow">For the instructor · hidden when presenting</p>'
@@ -166,10 +263,14 @@ def build():
     slides = []
     for s in content.slides():
         slides.extend(expand(s))
+        # a lab slide follows its bite; a slide that carries two bites is followed by both labs
+        numbers = [int(s["bite"])] if s["kind"] == "bite" else s.get("numbers", []) if s["kind"] == "pair" else []
+        slides.extend(lab_slide(n, s["group"]) for n in numbers if n in labs.LABS)
     slides.append(prep_slide())
-    used = set()
+    used = {s["id"] for s in slides if s.get("id")}
     for s in slides:
-        s["id"] = slug("title" if s["kind"] == "title" else (f'bite-{s["bite"]}' if s["bite"] else s["nav"]), used)
+        if not s.get("id"):
+            s["id"] = slug("title" if s["kind"] == "title" else (f'bite-{s["bite"]}' if s["bite"] else s["nav"]), used)
     return slides
 
 
@@ -189,6 +290,19 @@ def index(slides):
     return {"v": 5, "createdOnFiles": {"v": 1, "at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")},
             "lists": "css", "format": {"v": 1, "shared": ["project/deck.css"]}, "title": DECK_TITLE, "cover": slides[0]["id"],
             "order": [s["id"] for s in slides], "sections": sections, "faces": FACES, "designSystems": []}
+
+
+def merge_index(live, slides):
+    """A deck's own index with the slides it does not list yet placed after the slide they follow in the build.
+    Everything else in the index, and the order people gave its slides, stays as it is."""
+    order, anchor = list(live.get("order", [])), None
+    for s in slides:
+        if s["id"] in order:
+            anchor = s["id"]
+            continue
+        order.insert(order.index(anchor) + 1 if anchor in order else len(order), s["id"])
+        anchor = s["id"]
+    return {**live, "order": order}
 
 
 PREVIEW_CSS = """* { margin: 0 }
@@ -245,6 +359,7 @@ def main():
     ap.add_argument("--out", default=str(DEFAULT_OUT))
     ap.add_argument("--preview", default=None)
     ap.add_argument("--local-fonts", default=None)
+    ap.add_argument("--index", default=None)
     a = ap.parse_args()
     slides = build()
     out = pathlib.Path(a.out)
@@ -253,7 +368,8 @@ def main():
         old.unlink()
     css = (HERE / "slides.css").read_text(encoding="utf-8")
     (out / "project" / "deck.css").write_text(css, encoding="utf-8")
-    (out / "project" / "deck.json").write_text(json.dumps(index(slides), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    idx = merge_index(json.loads(pathlib.Path(a.index).read_text(encoding="utf-8")), slides) if a.index else index(slides)
+    (out / "project" / "deck.json").write_text(json.dumps(idx, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     for s in slides:
         (out / "project" / "slides" / f'{s["id"]}.html').write_text(section_html(s), encoding="utf-8")
     (out / "order.json").write_text(json.dumps([{"id": s["id"], "nav": s["nav"], "kind": s["kind"]} for s in slides], indent=1), encoding="utf-8")
@@ -263,6 +379,9 @@ def main():
     for s in slides:
         kinds[s["kind"]] = kinds.get(s["kind"], 0) + 1
     print(f"{out}  {len(slides)} slides  {len(P.ICARDS)} instructor cards  {kinds}")
+    tight = [f'{s["id"]} {s["rows"]}/{s["budget"]}' for s in slides if s["kind"] == "lab" and s["rows"] > s["budget"]]
+    if tight:
+        print("lab slides with more terminal rows than the estimate allows:", ", ".join(tight))
 
 
 if __name__ == "__main__":

@@ -8,24 +8,25 @@ bite-by-bite method: every bite has one idea to learn, one thing to do, one proo
 in any browser. It is one file with no server and no install. Fonts load from Google Fonts when there is a
 network and fall back to system fonts when there is not.
 
-66 slides · 28 bites in five stages · 35 cards for the instructor to answer · 14 diagrams.
+66 slides · 28 bites in five stages · 28 labs, one per bite · 35 cards for the instructor to answer · 14 diagrams.
 
 ## Two forms of the same deck
 
 | Form | Where | Use it for |
 |---|---|---|
-| **HTML deck** | `artifacts/ECP_Bite_by_Bite_Training_Deck.html`, also published as the page "ECP, One Bite at a Time" | Presenting from one file, the Bites and Instructor views, answers typed during class, reading on a phone |
+| **HTML deck** | `artifacts/ECP_Bite_by_Bite_Training_Deck.html`, also published as the page "ECP, One Bite at a Time" | Presenting from one file, the Bites, Labs and Instructor views, answers typed during class, reading on a phone |
 | **Slides deck** | "ECP Bite by Bite — Training Deck (Dec 1–3, 2026)" in Claude | Editing slide by slide, and export to PowerPoint or PDF |
 
-Both are generated from `src/content.py`, so the words, the order and the instructor cards are the same. Change
-the text there and rebuild both.
+Both are generated from `src/content.py` and `src/labs.py`, so the words, the order, the instructor cards and the
+labs are the same. Change the text there and rebuild both.
 
-## Three views
+## Four views
 
 | View | What it is |
 |---|---|
 | **Deck** | The slides. `←` `→` move, `S` switches Show and Tell, `N` shows speaker notes, `G` enlarges the diagram, `F` presents full screen. **Tell** shows sources and the "what we know" line on each instructor card; **Show** hides them for the room. |
-| **Bites** | All 28 bites on one page with a tick box each. The same ticks appear on the three "can you prove it?" slides. |
+| **Bites** | All 28 bites on one page with a tick box each. The same ticks appear on the three "can you prove it?" slides. Each bite links to its lab. |
+| **Labs** | One lab per bite: a terminal that reveals its steps, then a card with the answer, why it matters and what Red Hat does differently. `L` on a bite slide, or its **Lab** button, opens that bite's lab. |
 | **Instructor** | Every instructor card in one list, a prep checklist for before December 1, and buttons to copy the answers out as text. |
 
 At 900 pixels and under (a phone, or a narrow side panel) the slides stack into one column instead of shrinking.
@@ -44,9 +45,46 @@ share one answer field.
   `python3 src/build_deck.py --cards` lists the card ids.
 - Keep hostnames, addresses and anything sensitive out of the fields.
 
+## A lab for every bite
+
+Each bite has a worked example of its Do and its Ask, in the Labs view of the HTML deck and as one still slide after
+the bite in the Slides deck. The pattern follows the labs of the Intelligent Tax Administration deck.
+
+- **In the HTML deck** a lab is a terminal. **Show** fills in the next command so it can be typed, **Run** runs the
+  step, **Run all** runs the rest, **Reset** starts over, **Copy commands** copies them. A typed command has to match
+  the step: the terminal runs only the lab's own steps. Steps that happen in a browser (the Customer Portal, the
+  documentation, the web console) are shown as actions with what you should see. The line that carries the answer
+  is highlighted, and each step has one line saying how to read it. After the last step a card gives the answer,
+  why it matters, and what Red Hat does differently. **Show every step and answer** opens all 28 at once.
+- **The commands are real. The output is representative.** It shows a lab cluster on OpenShift 4.21 with made-up
+  names, addresses, ids, ages and version numbers (`RHSA-2026:NNNNN` is a placeholder, not an advisory). Nothing
+  was run on a cluster, and nothing came from ECP or any IRS system. The Labs page and every lab slide say so.
+- **"What Red Hat does differently" says so when the answer is "nothing".** Where a lab uses plain Kubernetes
+  (reading pods, scaling, roles, rolling back), the card says that and names the Red Hat part next to it. The
+  comparisons are with plain Kubernetes only; other vendors' services are not compared.
+- Each lab names who can run it. Labs 3, 5, 14 and 27 need a login that can read cluster settings, and labs 18, 25
+  and 28 need cluster admin in a lab: on a projector the instructor runs those.
+
+What the output was checked against, and what it was not:
+
+| Checked against a source | Labs |
+|---|---|
+| `oc` 4.21 source (openshift/oc `release-4.21`): the messages of `new-project`, `new-app`, `policy add-role-to-user`, `set volumes`, `set probe`, `adm upgrade`, `adm must-gather`, `adm policy who-can`, `version` | 3, 5, 8, 10, 13, 18, 21, 22, 25 |
+| `kubectl` 1.34 source: the `deleted from … namespace` message, `describe service` reading EndpointSlices, the Kustomize version | 3, 12 |
+| Kubernetes 1.34 and openshift/api 4.21 type definitions: the text `oc explain` prints, and the `url` field of ClusterVersion | 5, 7, 9 |
+| Operator Lifecycle Manager 4.21 definitions: the columns of subscriptions, cluster service versions and install plans | 27 |
+| DO180, DO280 and DO380 student guides, 4.18 editions: `lab start` and login, the cluster operator and cluster version tables, the layout of `oc adm upgrade`, `oc set probe`, `oc set volumes`, the network policy messages, `velero get backup` | 3, 5, 6, 14, 21, 22, 26, 28 |
+| ParksMap workshop pages (openshift-labs/starter-guides): the image, the route command and table, the scaling and self-healing samples, the `/ws/healthz/` path | 10, 11, 12, 13, 22 |
+
+Written from knowledge of the tools and not checked against a source: the Customer Portal and documentation click
+paths and field names (labs 1, 2, 4, 5, 6, 18), the interactive lab page (lab 8), the wording of events, logs and
+errors (labs 4, 11, 13, 15, 16, 17, 22, 24, 26), the rollout and annotate messages (labs 19, 23, 24), Podman's
+output (lab 20), the sample operator and its versions (lab 27), and the console's alert list (lab 28).
+Treat those as illustrations and expect small differences on a real system.
+
 ## The Slides deck
 
-73 slides, built by `src/build_slides.py` as the files a Slides deck keeps: an index, one shared stylesheet and one
+101 slides, built by `src/build_slides.py` as the files a Slides deck keeps: an index, one shared stylesheet and one
 file per slide. A slide there is a fixed 1920 × 1080 page with no script and text at 24px or larger, so some things
 differ from the HTML deck:
 
@@ -58,11 +96,18 @@ differ from the HTML deck:
 - The operators slide is two slides: the loop, then the table.
 - The prep checklist is a last slide that is hidden when presenting.
 - The 13 diagrams are drawn from boxes, connector lines and real text, so each part can be edited.
+- Each lab is one still slide after its bite (28 of them; a slide that carries two bites is followed by both labs).
+  It shows every command, as many of the answer lines as fit, and the three boxes: the answer, why it matters, what
+  Red Hat does differently. How to read each step is in the speaker notes. The full output is in the HTML deck.
 
-There are no Bites or Instructor views, no Show and Tell switch and no tick boxes that remember: those need script.
+There are no Bites, Labs or Instructor views, no Show and Tell switch and no tick boxes that remember: those need
+script.
 
-To refresh it after a change to `content.py`, run `python3 decks/ecp-bite-by-bite/src/build_slides.py` and send the
-files under `decks/ecp-bite-by-bite/build/slides/project/` to the deck. The `build/` folder is not committed.
+To refresh it after a change to `content.py` or `labs.py`, run `python3 decks/ecp-bite-by-bite/src/build_slides.py`
+and send the changed files under `decks/ecp-bite-by-bite/build/slides/project/` to the deck. Send only what changed:
+answers typed into a slide live in that slide's file, and sending the file again would replace them. With
+`--index FILE` the build keeps the deck's own index (save it from the deck first) and only adds slides that are new.
+The `build/` folder is not committed.
 
 ## What is agreed and what is a proposal
 
@@ -81,6 +126,7 @@ Python 3 standard library only. The output is written to `artifacts/ECP_Bite_by_
 | File | Holds |
 |---|---|
 | `src/content.py` | All text: the 28 bites, the slides around them, instructor cards, speaker notes, prep checklist |
+| `src/labs.py` | The 28 labs: steps, representative output, the answer, why it matters, the Red Hat difference |
 | `src/graphics.py` | The diagrams, drawn as inline SVG that follows the light and dark palettes |
 | `src/parts.py` | Markup helpers for cards, tables, bite slides and instructor cards |
 | `src/deck.css`, `src/deck.js` | Look and behaviour. The colour tokens live in `build_deck.py` |
@@ -89,6 +135,7 @@ Python 3 standard library only. The output is written to `artifacts/ECP_Bite_by_
 | `src/slides_parts.py`, `src/slides_graphics.py`, `src/slides.css` | The Slides forms of the markup helpers, the diagrams and the stylesheet |
 | `tools/check.cjs` | Optional render check (Node, Playwright, Chrome): flags content that leaves a slide or a diagram box |
 | `tools/slides_check.cjs` | The same check for the Slides preview page written by `build_slides.py --preview` |
+| `tools/labs_check.cjs` | Runs every lab in a headless browser at desktop and phone width: steps, typed commands, links to and from the bites |
 
 ## Where the content came from
 
@@ -164,5 +211,12 @@ with a script flagging content past the margins, text taller or wider than its b
 more than 24 pinned parts in one diagram. The build has none. The preview draws the connector lines itself, the way
 the Slides reference describes them.
 
+The labs were run by script in headless Chrome at 1512 and at 390 pixels wide: every step of every lab appears in
+turn and ends in its answer card; a wrong typed command is refused and the right one, with stray spaces, runs; Show,
+Tab completion, Run all, Reset and "Show every step and answer" work; the links from each bite to its lab and back
+land on the right slide; and nothing leaves a lab or makes the page scroll sideways. The 28 lab slides of the Slides
+deck were checked in the same preview as the rest, each with at least 36 pixels to spare below its content.
+
 Not checked: Safari, Firefox, iOS, a real projector, and printed output. The Slides deck was not looked at in the
-Slides page itself, so connector lines and a few line breaks may differ from the preview.
+Slides page itself, so connector lines, a few line breaks and the spacing inside the lab terminals may differ from
+the preview. No lab was run on a cluster: see "A lab for every bite" for what the output was checked against.
