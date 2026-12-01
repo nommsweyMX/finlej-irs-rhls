@@ -13,7 +13,8 @@ graphics.py, so the words, the order and the instructor cards are the same in bo
 What differs from the HTML deck, because a slide is fixed, has no script and keeps text at 24px or more:
 an instructor card is a box to type into; "what we know" and the source line are in the speaker notes;
 a card that does not fit beside its content gets the next slide to itself; the operators slide is two;
-and each lab is one still slide after its bite, showing the commands and the lines that carry the answer.
+and each lab is two still slides after its bite: the commands with the lines that carry the answer, then the
+same steps by mouse as a path of clicks. The pointer that moves from click to click is in the HTML deck.
 """
 import argparse
 import datetime
@@ -25,7 +26,9 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+import clicks           # noqa: E402
 import labs             # noqa: E402
+import mockui           # noqa: E402
 import slides_graphics  # noqa: E402
 import slides_parts     # noqa: E402
 
@@ -239,6 +242,64 @@ def lab_slide(n, group):
                 id=f"lab-{n:02d}", rows=used, budget=budget)
 
 
+CHIP_COLS = 38      # a label on a click-path slide is cut in the middle beyond this many characters
+CMD_COLS = 26       # characters of 24px mono that fit in the first column of a click-path slide
+SEE_ROWS = 2        # answer lines shown per step
+
+
+def _short(text, limit=CHIP_COLS):
+    return text if len(text) <= limit else text[:limit // 2] + "…" + text[-(limit // 2 - 1):]
+
+
+def _chip_kind(f):
+    """How a move is drawn: in the navigation, a button, typed, or plain for anything else on the page."""
+    if f["k"] == "type":
+        return "uityped"
+    if f["h"].startswith(("nav", "pd:")):
+        return "uinav"
+    return "uibtn" if f["h"].startswith("btn:") else ""
+
+
+def ui_slide(n, group):
+    """The lab's web-UI track as a still: one row per step, the moves in order, and the line to read."""
+    fl, lab, b = clicks.FLOWS[n], labs.LABS[n], P.BITES[n]
+    rows, said = [], []
+    for k, ph in enumerate(fl.phases):
+        fr = [f for f in fl.frames if f["p"] == k]
+        moves = [f for f in fr if f["k"] in ("click", "type") and f["chip"]]
+        chips = ph.get("b") or [(_short(f["chip"]), _chip_kind(f)) for f in moves]
+        chips = [c if isinstance(c, tuple) else (c, "") for c in chips]
+        if chips:
+            # Slides keeps a pill only as a block of its own, so each label is a <p> in a row that wraps;
+            # a label after the first sits in a pair with its arrow, so a line never ends on an arrow
+            pills = [f'<p class="uichip{" " + kind if kind else ""}">{P.e(text)}</p>' for text, kind in chips]
+            path = pills[0] + "".join(f'<div class="uistep"><p class="uisep">›</p>{x}</div>' for x in pills[1:])
+            mid = f'<div class="uichips">{path}</div>'
+        else:
+            first = next((f for f in fr if f["k"] in ("note", "look")), None)
+            mid = f'<p class="uinone">{mockui.md(first["c"]) if first else ""}</p>'
+        see = [s[3:] for f in fr for s in f["see"] if s.startswith("!! ")][:SEE_ROWS]
+        right = "".join(f'<p class="uisee">{P.e(s)}</p>' for s in see)
+        right = f'<div class="uiread">{right}</div>' if right else ""
+        cmd = f'<p class="uicmd">{P.e(_short(ph["c"], CMD_COLS)).replace(" ", chr(160))}</p>' if ph["c"] else ""
+        rows.append(f'<div class="uirow"><div class="uiwhat"><p class="uit">{k + 1} · {P.e(ph["t"])}</p>{cmd}</div>'
+                    f'{mid}{right}</div>')
+        steps = " ".join(f'{i}. {mockui.plain(f["c"])}' for i, f in enumerate(fr, 1))
+        said.append(f'{ph["t"]}' + (f' (in place of {ph["c"]})' if ph["c"] else "") + f': {steps}')
+    key = ('<div class="uikey"><p class="uichip uinav">in the navigation</p><p class="uichip">on the page</p>'
+           '<p class="uichip uibtn">a button</p><p class="uichip uityped">you type</p>'
+           '<p class="uisee">what you read</p></div>')
+    by = "the site’s labels were not checked" if not fl.checked else "names from the product’s source"
+    inner = (f'<div class="head"><p class="eyebrow">Lab {n:02d} · bite {n} · the same steps by mouse · {by}</p>'
+             f'<h3>{P.md(lab["title"])}</h3></div>'
+             f'<div class="body"><div class="uirows">{"".join(rows)}</div>{key}</div>')
+    notes = (f'Lab {n} for bite {n}, done with the mouse instead of the terminal. {" ".join(said)} '
+             f'What these names rest on: {fl.basis} The pointer that moves from click to click, on a drawing of each screen, '
+             "is in the Labs view of the HTML deck: choose Web UI clicks on the lab.")
+    return dict(nav=f'Lab {n:02d} by mouse: {lab["title"]}', group=group, inner=inner, notes=notes, cls="uislide", bite=None, kind="labui",
+                id=f"lab-{n:02d}-ui", moves=sum(1 for f in fl.frames if f["k"] in ("click", "type")))
+
+
 def prep_slide():
     rows = "".join(f'<div class="check wide"><div class="cbox"></div><p class="cx">{P.md(t)}</p></div>' for t in content.PREP)
     inner = ('<div class="head"><p class="eyebrow">For the instructor · hidden when presenting</p>'
@@ -265,7 +326,11 @@ def build():
         slides.extend(expand(s))
         # a lab slide follows its bite; a slide that carries two bites is followed by both labs
         numbers = [int(s["bite"])] if s["kind"] == "bite" else s.get("numbers", []) if s["kind"] == "pair" else []
-        slides.extend(lab_slide(n, s["group"]) for n in numbers if n in labs.LABS)
+        for n in numbers:
+            if n in labs.LABS:
+                slides.append(lab_slide(n, s["group"]))
+                if n in clicks.FLOWS:
+                    slides.append(ui_slide(n, s["group"]))
     slides.append(prep_slide())
     used = {s["id"] for s in slides if s.get("id")}
     for s in slides:

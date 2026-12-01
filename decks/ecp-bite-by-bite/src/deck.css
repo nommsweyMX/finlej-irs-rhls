@@ -447,7 +447,7 @@ svg text.s-num{fill:var(--accent);font-family:var(--font-display);font-weight:90
 .m-ns.open .m-nh i::before{content:"⌄"}
 .m-ns > div{display:none}
 .m-ns.open > div{display:block;padding-bottom:4px}
-.m-ns > div span{display:block;padding:3px 12px 3px 22px;color:var(--ink-2)}
+.m-ns > div span{display:block;padding:3px 10px 3px 22px;color:var(--ink-2);overflow-wrap:anywhere}
 .m-ns > div span.on{background:var(--surface);color:var(--ink);font-weight:700;box-shadow:inset 3px 0 0 var(--accent)}
 .m-pd{background:var(--night);color:var(--on-night-2);padding:8px 0;font-size:11.5px;display:flex;flex-direction:column}
 .m-pd span{padding:6px 12px}
@@ -520,7 +520,7 @@ svg text.s-num{fill:var(--accent);font-family:var(--font-display);font-weight:90
 .m-log{background:var(--term-bg);color:var(--term-ink);border-radius:4px;padding:8px 10px;font-family:var(--font-mono);font-size:11.5px;line-height:1.5;display:flex;flex-direction:column;min-height:74px}
 .m-log span{white-space:pre-wrap;overflow-wrap:anywhere}
 .m-log .hl{background:var(--term-hl);box-shadow:inset 3px 0 0 var(--term-green);color:#fff;font-weight:600;padding:0 6px;margin:0 -6px}
-.m-log .cmd{color:var(--term-green)}
+.m-log .tcmd{color:var(--term-green);width:fit-content;max-width:100%}
 .m-evs{display:flex;flex-direction:column;gap:6px}
 .m-ev{border:1px solid var(--border);border-radius:4px;padding:6px 9px;display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:1px 10px}
 .m-ev b{font-size:12px;overflow-wrap:anywhere}

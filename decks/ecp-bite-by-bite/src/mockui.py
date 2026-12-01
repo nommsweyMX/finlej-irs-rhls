@@ -206,9 +206,14 @@ def LOGB(lines):
 
 
 def PTERM(lines):
-    """The Terminal tab of a pod: a shell inside the container."""
-    rows = "".join(f'<span class="{c}">{e(x)}</span>' if c else f"<span>{e(x)}</span>" for c, x in _marked(lines))
-    return f'<div class="m-log sh" data-hit="f:terminal">{rows}</div>'
+    """The Terminal tab of a pod: a shell inside the container. The pointer goes to the line being typed: the first command."""
+    rows, aimed = [], False
+    for c, x in _marked(lines):
+        aim = ""
+        if c == "tcmd" and not aimed:
+            aim, aimed = ' data-hit="f:terminal"', True
+        rows.append(f'<span class="{c}"{aim}>{e(x)}</span>' if c else f"<span>{e(x)}</span>")
+    return '<div class="m-log sh">' + "".join(rows) + "</div>"
 
 
 def _marked(lines):
@@ -217,7 +222,7 @@ def _marked(lines):
         if x.startswith("!! "):
             out.append(("hl", x[3:]))
         elif x.startswith("$ "):
-            out.append(("cmd", x))
+            out.append(("tcmd", x))
         else:
             out.append(("", x))
     return out
@@ -515,8 +520,10 @@ class Flow:
         return self
 
     # ---- frames
-    def phase(self, title, cmd=""):
-        self.phases.append(dict(t=title, c=cmd))
+    def phase(self, title, cmd="", brief=None):
+        """A step of the lab. cmd is the command it stands in for. brief, where a still slide has no room for
+        every move, is the shorter path it shows instead: a list of labels, or (label, kind) pairs."""
+        self.phases.append(dict(t=title, c=cmd, b=brief))
         return self
 
     def _emit(self, kind, hit, cap, note="", see=(), chip=""):

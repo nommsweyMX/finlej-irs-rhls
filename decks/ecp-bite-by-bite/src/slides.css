@@ -195,3 +195,25 @@ table { width: 100%; font-size: 24px; color: #1B1211; }
 .lcol { display: flex; flex-direction: column; gap: 10px; }
 .layer .tag { color: #A30000; font-weight: 700; }
 .layer .lx { font-size: 24px; line-height: 1.35; color: #54423E; }
+
+/* a lab by mouse: one row per step, the moves in order as labels, and the line to read.
+   Each label is a block of its own in a row that wraps: Slides keeps a pill only that way. */
+.uislide { gap: 28px; }
+.uislide .head { gap: 10px; }
+.uislide .body { gap: 16px; flex: 1; justify-content: space-between; }
+.uirows { display: flex; flex-direction: column; gap: 8px; }
+.uirow { display: grid; grid-template-columns: 400px 788px 380px; gap: 24px; align-items: start; background: #FFFDFC; border: 2px solid #E6DDDA; border-radius: 12px; padding: 8px 22px 10px; }
+.uiwhat { display: flex; flex-direction: column; gap: 2px; }
+.uit { font-size: 24px; font-weight: 700; line-height: 1.3; color: #1B1211; }
+.uicmd { font-family: 'Red Hat Mono', 'Courier New', monospace; font-size: 24px; line-height: 1.3; color: #75615B; white-space: nowrap; }
+.uichips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.uistep { display: flex; gap: 8px; align-items: center; }
+.uisep { font-size: 24px; line-height: 36px; color: #75615B; }
+.uichip { font-size: 24px; line-height: 32px; font-weight: 600; padding: 0 10px; border: 2px solid #CFC2BE; border-radius: 8px; background: #FFFFFF; color: #1B1211; white-space: nowrap; }
+.uinav { background: #1B1211; border-color: #1B1211; color: #FBF9F8; }
+.uibtn { background: #286C88; border-color: #286C88; color: #FFFFFF; }
+.uityped { font-family: 'Red Hat Mono', 'Courier New', monospace; font-weight: 500; background: #F8EFDC; border-color: #D9B25E; }
+.uinone { font-size: 24px; line-height: 1.35; color: #54423E; }
+.uiread { display: flex; flex-direction: column; gap: 6px; }
+.uisee { font-size: 24px; line-height: 1.3; color: #1B1211; background: #E3F2EB; border: 2px solid #1E7A55; border-radius: 8px; padding: 2px 12px; overflow-wrap: anywhere; }
+.uikey { display: flex; gap: 10px; align-items: center; }

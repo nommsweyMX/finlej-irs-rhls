@@ -17,8 +17,8 @@ network and fall back to system fonts when there is not.
 | **HTML deck** | `artifacts/ECP_Bite_by_Bite_Training_Deck.html`, also published as the page "ECP, One Bite at a Time" | Presenting from one file, the Bites, Labs and Instructor views, answers typed during class, reading on a phone |
 | **Slides deck** | "ECP Bite by Bite — Training Deck (Dec 1–3, 2026)" in Claude | Editing slide by slide, and export to PowerPoint or PDF |
 
-Both are generated from `src/content.py` and `src/labs.py`, so the words, the order, the instructor cards and the
-labs are the same. Change the text there and rebuild both.
+Both are generated from `src/content.py`, `src/labs.py` and `src/clicks.py`, so the words, the order, the instructor
+cards and the labs, in the terminal and by mouse, are the same. Change the text there and rebuild both.
 
 ## Four views
 
@@ -26,7 +26,7 @@ labs are the same. Change the text there and rebuild both.
 |---|---|
 | **Deck** | The slides. `←` `→` move, `S` switches Show and Tell, `N` shows speaker notes, `G` enlarges the diagram, `F` presents full screen. **Tell** shows sources and the "what we know" line on each instructor card; **Show** hides them for the room. |
 | **Bites** | All 28 bites on one page with a tick box each. The same ticks appear on the three "can you prove it?" slides. Each bite links to its lab. |
-| **Labs** | One lab per bite: a terminal that reveals its steps, then a card with the answer, why it matters and what Red Hat does differently. `L` on a bite slide, or its **Lab** button, opens that bite's lab. |
+| **Labs** | One lab per bite, in two tracks. **Terminal** reveals the commands one step at a time. **Web UI clicks** does the same steps with the mouse, on a drawing of each screen with the pointer on each click. Either one ends in a card with the answer, why it matters and what Red Hat does differently. `L` on a bite slide, or its **Lab** button, opens that bite's lab. |
 | **Instructor** | Every instructor card in one list, a prep checklist for before December 1, and buttons to copy the answers out as text. |
 
 At 900 pixels and under (a phone, or a narrow side panel) the slides stack into one column instead of shrinking.
@@ -47,8 +47,9 @@ share one answer field.
 
 ## A lab for every bite
 
-Each bite has a worked example of its Do and its Ask, in the Labs view of the HTML deck and as one still slide after
-the bite in the Slides deck. The pattern follows the labs of the Intelligent Tax Administration deck.
+Each bite has a worked example of its Do and its Ask, in the Labs view of the HTML deck and as two still slides
+after the bite in the Slides deck. The pattern follows the labs of the Intelligent Tax Administration deck. Every
+lab can be done two ways: in the terminal, and by mouse in the web UI (see "The same lab by mouse" below).
 
 - **In the HTML deck** a lab is a terminal. **Show** fills in the next command so it can be typed, **Run** runs the
   step, **Run all** runs the rest, **Reset** starts over, **Copy commands** copies them. A typed command has to match
@@ -76,15 +77,54 @@ What the output was checked against, and what it was not:
 | DO180, DO280 and DO380 student guides, 4.18 editions: `lab start` and login, the cluster operator and cluster version tables, the layout of `oc adm upgrade`, `oc set probe`, `oc set volumes`, the network policy messages, `velero get backup` | 3, 5, 6, 14, 21, 22, 26, 28 |
 | ParksMap workshop pages (openshift-labs/starter-guides): the image, the route command and table, the scaling and self-healing samples, the `/ws/healthz/` path | 10, 11, 12, 13, 22 |
 
-Written from knowledge of the tools and not checked against a source: the Customer Portal and documentation click
-paths and field names (labs 1, 2, 4, 5, 6, 18), the interactive lab page (lab 8), the wording of events, logs and
-errors (labs 4, 11, 13, 15, 16, 17, 22, 24, 26), the rollout and annotate messages (labs 19, 23, 24), Podman's
-output (lab 20), the sample operator and its versions (lab 27), and the console's alert list (lab 28).
-Treat those as illustrations and expect small differences on a real system.
+Written from knowledge of the tools and not checked against a source: the wording of events, logs and errors
+(labs 4, 11, 13, 15, 16, 17, 22, 24, 26), the rollout and annotate messages (labs 19, 23, 24), Podman's output
+(lab 20), the sample operator and its versions (lab 27), and which alerts fire on a fresh cluster (lab 28).
+Treat those as illustrations and expect small differences on a real system. What the screens of the web-UI track
+rest on is in the next section.
+
+## The same lab by mouse
+
+Every lab has a second track, **Web UI clicks**: the same steps done in the OpenShift web console, the Customer
+Portal or another site, 431 moves across the 28 labs. A button on each lab switches tracks, and two buttons at the
+top of the Labs view switch all of them. `#lab07ui` in the address opens lab 7 on this track.
+
+- **What it shows.** A drawing of the screen with the pointer on the thing to click, the field to type in ringed,
+  or the line to read highlighted. **Next** and **Back** step through it (so do `→` and `←` when it has the focus),
+  **Play** runs it by itself, and a click in the list jumps to that move. The track is split into the same steps as
+  the terminal track, and each step names the command it stands in for, so the two can be read side by side. The
+  list of moves under the drawing is the full text of the track; with the script off it is all there is.
+- **The screens are drawings, not screenshots.** They are in the deck's own style and say so on the page. The data
+  in them is the lab's sample data.
+- **Where the console has no equivalent, the track says so.** `oc rollout undo` is an edit by mouse in labs 22 and
+  23, because the console offers Rollback only on a ReplicaSet that has no pods, and the last good one is still
+  running. `oc adm must-gather`, `lab start` and the written handoff and runbook entry have no click path. A login
+  without cluster rights has no Compute section in its navigation, which is lab 16's point.
+- **On a phone** the navigation is drawn only on the moves that use it, and the less important columns of a list
+  are left out.
+
+What the names on the screens rest on:
+
+| Source | What was taken from it |
+|---|---|
+| openshift/console `release-4.21`: the navigation extensions, the English strings, and the source of the masthead, About box, actions, role bindings, API Explorer, Cluster Settings, health checks and annotation editor | The navigation sections and items, and which of them a login without cluster rights sees; the Help, Quick create and user menus; the tabs of a pod, deployment, service and API resource; the Actions menus of a deployment, pod and ReplicaSet, in order; the fields of Create Project, Deploy Image, Create binding, Add storage, Add health checks, Create Deployment and Edit annotations; the log selector; the Access review tab; the Details card of the Overview |
+| The networking console plugin's strings (4.21) | The Service page, and the Create NetworkPolicy form |
+| The monitoring plugin's strings (4.21) | The Alerting page: its tabs, filter and columns |
+| The Operator Lifecycle Manager's strings in openshift/console | Installed Operators and the Subscription tab |
+| OpenShift Container Platform 4.21 Support guide | The Knowledgebase search (lab 4) and the support case form (lab 18) |
+| DO180 student guide, 4.18 edition | The sign-in to the course cluster: the address, the identity provider, the user (lab 6) |
+| podman-desktop source, November 2026 | The left rail, the Images page, the build form, the image tabs, Run Image and Open Browser (lab 20). Older versions word some buttons differently |
+
+Not checked, and marked **Illustrative** on the screen: the Customer Portal's own menus (labs 1, 2), the Ecosystem
+Catalog (lab 2), the documentation site's version picker (labs 2, 3), the life cycle page (lab 3), the release
+notes and advisory pages (lab 5), the learning subscription and skills assessment sites (lab 6), and the
+interactive labs site (lab 8). Those tracks go by address where they can and describe the rest. Also from
+knowledge: how a value is laid out on a details page, the columns of some lists, and the paths drawn in the
+address bar. ECP may run a console version other than 4.21, so a name can differ there.
 
 ## The Slides deck
 
-101 slides, built by `src/build_slides.py` as the files a Slides deck keeps: an index, one shared stylesheet and one
+129 slides, built by `src/build_slides.py` as the files a Slides deck keeps: an index, one shared stylesheet and one
 file per slide. A slide there is a fixed 1920 × 1080 page with no script and text at 24px or larger, so some things
 differ from the HTML deck:
 
@@ -96,14 +136,20 @@ differ from the HTML deck:
 - The operators slide is two slides: the loop, then the table.
 - The prep checklist is a last slide that is hidden when presenting.
 - The 13 diagrams are drawn from boxes, connector lines and real text, so each part can be edited.
-- Each lab is one still slide after its bite (28 of them; a slide that carries two bites is followed by both labs).
-  It shows every command, as many of the answer lines as fit, and the three boxes: the answer, why it matters, what
-  Red Hat does differently. How to read each step is in the speaker notes. The full output is in the HTML deck.
+- Each lab is two still slides after its bite (56 in all; a slide that carries two bites is followed by both labs).
+  The first shows every command, as many of the answer lines as fit, and the three boxes: the answer, why it
+  matters, what Red Hat does differently. How to read each step is in the speaker notes. The full output is in the
+  HTML deck.
+- The second is the same lab by mouse: one row per step, with the command it stands in for, the moves in order as
+  labels (dark in the navigation, plain on the page, blue for a button, amber for what is typed) and the line to
+  read. Every move in words is in the speaker notes. The drawn screens and the moving pointer need script, so they
+  are in the HTML deck only. Each label is a block of its own, because Slides keeps a filled label only that way.
+  The two longest labs, 22 and 26, show a shortened path for some steps.
 
 There are no Bites, Labs or Instructor views, no Show and Tell switch and no tick boxes that remember: those need
 script.
 
-To refresh it after a change to `content.py` or `labs.py`, run `python3 decks/ecp-bite-by-bite/src/build_slides.py`
+To refresh it after a change to `content.py`, `labs.py` or `clicks.py`, run `python3 decks/ecp-bite-by-bite/src/build_slides.py`
 and send the changed files under `decks/ecp-bite-by-bite/build/slides/project/` to the deck. Send only what changed:
 answers typed into a slide live in that slide's file, and sending the file again would replace them. With
 `--index FILE` the build keeps the deck's own index (save it from the deck first) and only adds slides that are new.
@@ -127,6 +173,8 @@ Python 3 standard library only. The output is written to `artifacts/ECP_Bite_by_
 |---|---|
 | `src/content.py` | All text: the 28 bites, the slides around them, instructor cards, speaker notes, prep checklist |
 | `src/labs.py` | The 28 labs: steps, representative output, the answer, why it matters, the Red Hat difference |
+| `src/clicks.py` | The web-UI track of each lab: every move, the screen it is made on, and the line to read |
+| `src/mockui.py` | The drawing blocks for those screens (console, web site, Podman Desktop) and the builder that turns a script of moves into frames |
 | `src/graphics.py` | The diagrams, drawn as inline SVG that follows the light and dark palettes |
 | `src/parts.py` | Markup helpers for cards, tables, bite slides and instructor cards |
 | `src/deck.css`, `src/deck.js` | Look and behaviour. The colour tokens live in `build_deck.py` |
@@ -136,6 +184,7 @@ Python 3 standard library only. The output is written to `artifacts/ECP_Bite_by_
 | `tools/check.cjs` | Optional render check (Node, Playwright, Chrome): flags content that leaves a slide or a diagram box |
 | `tools/slides_check.cjs` | The same check for the Slides preview page written by `build_slides.py --preview` |
 | `tools/labs_check.cjs` | Runs every lab in a headless browser at desktop and phone width: steps, typed commands, links to and from the bites |
+| `tools/clicks_check.cjs` | Steps through every frame of every web-UI track at desktop and phone width: the pointer is on its target, nothing leaves the drawn window, the answer card opens at the end |
 
 ## Where the content came from
 
@@ -217,6 +266,17 @@ Tab completion, Run all, Reset and "Show every step and answer" work; the links 
 land on the right slide; and nothing leaves a lab or makes the page scroll sideways. The 28 lab slides of the Slides
 deck were checked in the same preview as the rest, each with at least 36 pixels to spare below its content.
 
+The web-UI tracks were stepped through by script in headless Chrome at 1512 and at 390 pixels wide, all 431
+frames of the 28 labs: each move has something on screen to point at, the pointer lands on it and nothing covers it,
+nothing leaves the drawn window or makes the page scroll sideways, the list shows one more move at each step, and
+the answer card opens at the last frame. Back, a jump from the list, Restart, Play, the switch for every lab, the
+`#labNNui` link and "Show every step and answer" were exercised the same way. About 130 frames were looked at, at
+least four from each lab on a wide screen, plus fourteen at phone width and two in the dark palette. The 28
+click-path slides of the Slides deck were checked in the same preview as the rest; the tightest has 53 pixels to
+spare.
+
 Not checked: Safari, Firefox, iOS, a real projector, and printed output. The Slides deck was not looked at in the
 Slides page itself, so connector lines, a few line breaks and the spacing inside the lab terminals may differ from
-the preview. No lab was run on a cluster: see "A lab for every bite" for what the output was checked against.
+the preview. No lab was run on a cluster, and no move of a web-UI track was made in a real console: see "A lab for every bite"
+and "The same lab by mouse" for what each was checked against. Whether Slides lays the click-path labels out as the
+preview does was not seen.

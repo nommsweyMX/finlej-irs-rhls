@@ -442,6 +442,11 @@
         all('.m-ns', win).forEach(function(s){ s.classList.toggle('open', s.getAttribute('data-sec') === f.nv[0]); });
         var cur = hitIn(win.querySelector('.m-nav'), 'navi:' + f.nv[1]); if(cur) cur.classList.add('on');
       }
+      /* a strip of tabs too long for a narrow window: keep the open tab in sight */
+      all('.m-tabs', win).forEach(function(s){
+        var on = s.querySelector('.on');
+        if(on && s.scrollWidth > s.clientWidth + 2) s.scrollLeft += on.getBoundingClientRect().left - s.getBoundingClientRect().left - (s.clientWidth - on.offsetWidth) / 2;
+      });
       var layer = win.querySelector('.m-ov'), menu = layer.querySelector('.m-menu'), modal = layer.querySelector('.m-modal'), need = 0;
       if(modal) need = modal.offsetTop + modal.offsetHeight + 18;
       if(menu && ov){

@@ -833,8 +833,8 @@ f.phase("Walk the case form")
 f.site(PORTAL, right=["Search", "Your name"], ill=False).show("access.redhat.com/support", head("Customer support"),
                                                               BTN("Get support"))
 f.press("Get support", cap="On the Customer Support page, click **Get support**.")
-CASE = head("Get support", tabs=["Cases", "Troubleshoot"], tab="Troubleshoot")
-f.show("access.redhat.com/support/cases/#/case/new", CASE, P("Choose how you want help."))
+CASE = head("Get support", tabs=["Cases"], tab=None)
+f.show("access.redhat.com/support/cases/#/case/new", CASE, P("The page’s other tabs are not drawn."))
 f.tab("Cases", "")
 CF = Form(fr("What can we help you with?", ["Bug or Defect", "Account or customer service", "Other"], None), fb(("Continue", "pri")))
 f.use(CF)
@@ -1041,7 +1041,9 @@ f.tab("Events", EVS((HL, "W", "P " + NP2, "Generated from kubelet on worker01 ·
                      "Readiness probe failed: HTTP probe failed with statuscode: 404")))
 f.look("Read the warning.", ["!! Readiness probe failed: HTTP probe failed with statuscode: 404"],
        "The probe gets a 404, so the pod never becomes ready and never receives traffic.")
-f.phase("The way back", "oc rollout undo deployment/nationalparks")
+f.phase("The way back", "oc rollout undo deployment/nationalparks",
+        brief=[("Deployments · nationalparks", "uinav"), "Actions", "Edit Health Checks", "Edit Probe", ("/ws/healthz/", "uityped"),
+               ("✓", "uibtn"), ("Save", "uibtn")])
 f.back("Workloads", "Deployments", "/k8s/ns/parks-lab/deployments/nationalparks", dep_head("nationalparks"), NPD,
        cap="Go back to **Deployments** and click **nationalparks**.", chip="Deployments · nationalparks")
 f.actions("Edit Health Checks", ACTS2)
@@ -1202,7 +1204,7 @@ def client_term(*lines):
 
 NPL = ("/k8s/ns/team-a/networkpolicies", head("NetworkPolicies", btn="Create NetworkPolicy"))
 f = flow(26, B_CON.replace("web console source", "web console and networking plugin source"))
-f.phase("The default: everything talks to everything", "oc exec -n team-b deploy/client -- curl … hello.team-a:8080")
+f.phase("Before: everything can talk", "oc exec -n team-b deploy/client -- curl … hello.team-a:8080")
 f.ocp("developer").show(*projects(["team-a", "team-b"]), nav=["Home", "Projects"])
 f.go("Workloads", "Pods", *pods("team-b", [prow(CLIENT, mem="6.1 MiB", cpu="0.000 cores")]))
 f.row(CLIENT, f"/k8s/ns/team-b/pods/{CLIENT}", pod_head(CLIENT), pod_details(CLIENT, "team-b", ("Running", "ok"), [crow("client", CIMG, "Running")]),
@@ -1211,7 +1213,9 @@ f.tab("Terminal", client_term("!! 200")[2])
 f.typed("f:terminal", "In the terminal, type `" + CURL + "` and press Enter.", chip="curl … hello.team-a:8080")
 f.look("Read the answer.", ["!! 200"], "By default every pod can reach every pod, in any project. hello.team-a is the Service named "
        "hello in the project team-a.")
-f.phase("Close the project", "cat deny-all.yaml · oc apply -n team-a -f deny-all.yaml")
+f.phase("Close the project", "cat deny-all.yaml · oc apply -n team-a -f deny-all.yaml",
+        brief=[("team-a · NetworkPolicies", "uinav"), ("Create NetworkPolicy", "uibtn"), ("deny-all", "uityped"),
+               "Deny all ingress traffic", ("Create", "uibtn")])
 f.project("team-a", ["team-a", "team-b"])
 f.show(f"/k8s/ns/team-a/pods", head("Pods", btn="Create Pod"), T(PCOLS, [prow("hello-5d8c7b9f6-r7t2n", mem="18.0 MiB")], kebab=True, opt=(3, 4, 5, 6, 7)))
 f.go("Networking", "NetworkPolicies", *NPL, MSG("No NetworkPolicies found"))
@@ -1231,7 +1235,10 @@ f.back("Workloads", "Pods", *client_term("000", "!! command terminated with exit
        chip="team-b · client · Terminal")
 f.look("No answer within five seconds.", ["000", "!! command terminated with exit code 28"], "Exit code 28 is curl’s timeout. "
        "team-a is closed to all incoming traffic.")
-f.phase("Open exactly one way in", "cat allow-team-b.yaml; oc apply -n team-a -f allow-team-b.yaml")
+f.phase("Open exactly one way in", "cat allow-team-b.yaml; oc apply -n team-a -f allow-team-b.yaml",
+        brief=[("team-a · NetworkPolicies", "uinav"), ("Create NetworkPolicy", "uibtn"), ("allow-from-team-b", "uityped"),
+               "Add ingress rule", "Add allowed source", "Allow pods from inside the cluster", "Add namespace selector",
+               ("kubernetes.io/metadata.name = team-b", "uityped"), ("Create", "uibtn")])
 f.back("Networking", "NetworkPolicies", NPL[0], NPL[1], T(["Name", "Pod selector"], [["deny-all", "All pods within team-a"]], kebab=True),
        cap="Switch the project to **team-a** and open **Networking**, **NetworkPolicies** again.",
        chip="team-a · NetworkPolicies")
@@ -1340,7 +1347,7 @@ OADP = head("OADP Operator", kind="CSV", crumbs="Installed Operators › Operato
 f.row("OADP Operator", "/k8s/ns/openshift-adp/operators.coreos.com~v1alpha1~ClusterServiceVersion/oadp-operator", OADP, KV(("Namespace", "openshift-adp"), ("Status", ("Succeeded", "ok"))), chip="OADP Operator")
 f.tab("Backup", T(["Name", "Kind", "Status", "Last updated"], [[HL, "parks-lab-20261203020005", "Backup", "Phase: Completed", "Dec 3, 2026, 2:00 AM"],
                                                               ["parks-lab-20261202020005", "Backup", "Phase: Completed", "Dec 2, 2026, 2:00 AM"]],
-                  kebab=True, opt=(1,)))
+                  kebab=True, opt=(1, 3)))
 f.look("Read the newest backup and its phase.", ["!! parks-lab-20261203020005   Phase: Completed", "parks-lab-20261202020005   Phase: Completed"],
        "The last completed backup and when it ran. A backup that nobody has restored is not yet a backup: ask when the last "
        "restore test was.")
