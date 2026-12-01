@@ -1,0 +1,219 @@
+/* ECP, one bite at a time: shared rules for the Slides deck (published as project/deck.css).
+   Same palette and typefaces as the HTML deck. Sizes: 24 / 26 / 34 / 60 / 96 px on a 1920 x 1080 slide.
+   Colours: ink #1B1211, paper #FBF9F8, red #CC0000 (text red #A30000), steel #286C88, amber #8A5A08, green #1E7A55. */
+body { font-family: 'Red Hat Text', Arial, sans-serif; color: #1B1211; }
+section { padding: 128px; background: #FBF9F8; display: flex; flex-direction: column; gap: 34px; }
+h1 { font-family: 'Red Hat Display', Arial, sans-serif; font-size: 96px; font-weight: 900; line-height: 1.08; letter-spacing: -2px; color: #1B1211; }
+h2 { font-family: 'Red Hat Display', Arial, sans-serif; font-size: 60px; font-weight: 800; line-height: 1.1; letter-spacing: -1px; color: #1B1211; }
+h3 { font-family: 'Red Hat Display', Arial, sans-serif; font-size: 34px; font-weight: 700; line-height: 1.2; color: #1B1211; }
+p { font-size: 26px; line-height: 1.35; }
+ul { font-size: 24px; line-height: 1.35; color: #54423E; padding-left: 30px; }
+
+/* heading block: the same on every content slide */
+.head { display: flex; flex-direction: column; gap: 14px; }
+.eyebrow { font-family: 'Red Hat Mono', 'Courier New', monospace; font-size: 24px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: #75615B; }
+.lede { font-size: 26px; color: #54423E; }
+.body { display: flex; flex-direction: column; gap: 24px; }
+.tag { font-family: 'Red Hat Mono', 'Courier New', monospace; font-size: 24px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: #75615B; line-height: 1.3; }
+
+/* columns and cards */
+.cols { display: grid; gap: 24px; }
+.c2 { grid-template-columns: repeat(2, 1fr); }
+.c3 { grid-template-columns: repeat(3, 1fr); }
+.c4 { grid-template-columns: repeat(4, 1fr); }
+.c5 { grid-template-columns: repeat(5, 1fr); }
+.card { background: #F4EFED; border: 2px solid #E6DDDA; border-radius: 12px; padding: 22px 26px 24px; display: flex; flex-direction: column; gap: 10px; }
+.card .ct { font-size: 24px; color: #54423E; }
+.card.plain { background: #FFFDFC; }
+.card.steel { background: #E7F1F5; border-color: #286C88; }
+.card.accent { background: #FBEAE8; border-color: #CC0000; }
+.card.dark { background: #1B1211; border-color: #1B1211; }
+.card.dark h3 { color: #FBF9F8; }
+.card.dark .ct { color: #D9CBC6; }
+.card.dark ul { color: #D9CBC6; }
+.card.dark .tag { color: #FF8A7A; }
+.note { background: #FBEAE8; border-radius: 8px; padding: 16px 24px; font-size: 26px; color: #1B1211; }
+.note.amber { background: #F8EFDC; }
+.note.steel { background: #E7F1F5; }
+
+/* tables: Slides draws the rules; type size and colour sit on the table */
+table { width: 100%; font-size: 24px; color: #1B1211; }
+.tw { display: flex; flex-direction: column; }
+
+/* commands and the terminal */
+.cmd { font-family: 'Red Hat Mono', 'Courier New', monospace; font-size: 24px; line-height: 1.3; background: #F4EFED; border: 2px solid #E6DDDA; border-radius: 8px; padding: 8px 14px; color: #1B1211; }
+.term { background: #120D0C; border-radius: 14px; padding: 24px 30px 28px; display: flex; flex-direction: column; gap: 8px; }
+.term .ttl { font-family: 'Red Hat Mono', 'Courier New', monospace; font-size: 24px; color: #A8958F; }
+.ln { display: grid; grid-template-columns: 58fr 42fr; gap: 24px; }
+.ln .tc { font-family: 'Red Hat Mono', 'Courier New', monospace; font-size: 24px; font-weight: 600; color: #E8DFDC; line-height: 1.3; }
+.ln .td { font-size: 24px; color: #A8958F; line-height: 1.3; }
+
+/* title, dividers, statements */
+.title { justify-content: center; }
+.tgrid { display: grid; grid-template-columns: 720px 880px; gap: 64px; align-items: center; }
+.tleft { display: flex; flex-direction: column; gap: 22px; }
+.kicker { font-size: 26px; color: #54423E; }
+.hosts { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.host { font-family: 'Red Hat Mono', 'Courier New', monospace; font-size: 24px; font-weight: 600; color: #54423E; border: 2px solid #CFC2BE; border-radius: 40px; padding: 6px 22px; }
+.host.first { border-color: #CC0000; color: #A30000; }
+.divider { background: #1B1211; justify-content: center; gap: 22px; }
+.divider .eyebrow { color: #FF8A7A; }
+.divider h1 { color: #FBF9F8; }
+.divider .lede { color: #D9CBC6; }
+.blist { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 56px; border-top: 2px solid #4A3A36; padding-top: 26px; margin-top: 14px; }
+.bl { display: grid; grid-template-columns: 70px 1fr; gap: 14px; align-items: baseline; }
+.bl .bn { font-family: 'Red Hat Mono', 'Courier New', monospace; font-size: 24px; font-weight: 700; color: #FF8A7A; }
+.bl .bt { font-size: 26px; color: #FBF9F8; }
+.statement { justify-content: center; gap: 28px; }
+.statement h1 { width: 1500px; }
+.statement .lede { width: 1200px; }
+.statement.red { background: #CC0000; }
+.statement.red .eyebrow { color: #FFE3DE; }
+.statement.red h1 { color: #FFFFFF; }
+.statement.red .lede { color: #FFFFFF; }
+.statement.night { background: #1B1211; }
+.statement.night .eyebrow { color: #FF8A7A; }
+.statement.night h1 { color: #FBF9F8; }
+.statement.night .lede { color: #D9CBC6; }
+
+/* bite slides */
+.bh { display: flex; gap: 28px; align-items: center; }
+.bnum { font-family: 'Red Hat Display', Arial, sans-serif; font-size: 96px; font-weight: 900; line-height: 1; letter-spacing: -3px; color: #CC0000; }
+.bite4 { display: grid; grid-template-columns: 1fr 1.3fr 1fr 0.8fr; border: 3px solid #1B1211; border-radius: 12px; overflow: hidden; }
+.bcell { padding: 18px 22px 22px; display: flex; flex-direction: column; gap: 10px; background: #FFFDFC; border-left: 3px solid #1B1211; }
+.bcell.b1 { border-left: none; }
+.bcell .tag { color: #A30000; font-weight: 700; }
+.bcell .bt { font-size: 26px; line-height: 1.35; color: #1B1211; }
+.bcell.prove { background: #1B1211; }
+.bcell.prove .tag { color: #FF8A7A; }
+.bcell.prove .bt { color: #FBF9F8; }
+.bite2 { display: flex; flex-direction: column; gap: 22px; }
+.bpair { display: flex; flex-direction: column; gap: 10px; }
+.bpair .bh { gap: 18px; }
+.bpair .bnum { font-size: 60px; letter-spacing: -2px; }
+.bpair .bcell { padding: 14px 20px 16px; gap: 6px; }
+.bpair .bcell .bt { font-size: 24px; line-height: 1.3; }
+
+/* lab slides: the commands with the lines that carry the answer, then the answer, why it matters, and the Red Hat difference */
+.labslide { gap: 28px; }
+.labslide .head { gap: 10px; }
+.lterm { background: #120D0C; border-radius: 14px; padding: 22px 28px 24px; display: flex; flex-direction: column; }
+.tl { font-family: 'Red Hat Mono', 'Courier New', monospace; font-size: 24px; line-height: 1.32; color: #E8DFDC; white-space: pre; }
+.tl.c { font-weight: 700; color: #FFFFFF; white-space: normal; }
+.tl.c .ps { color: #4FC1A0; }
+.tl.hl { color: #7FE3C4; font-weight: 600; }
+.tl.w { white-space: normal; }
+.tl.dim { color: #A8958F; }
+.lfacets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.lf { background: #FFFDFC; border: 2px solid #E6DDDA; border-radius: 12px; padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 6px; }
+.lf.rh { background: #FBEAE8; border-color: #CC0000; }
+.lf.ans .tag { color: #1E7A55; font-weight: 700; }
+.lf.why .tag { color: #8A5A08; font-weight: 700; }
+.lf.rh .tag { color: #A30000; font-weight: 700; }
+.lf .lx { font-size: 24px; line-height: 1.26; color: #1B1211; }
+
+/* cards for the instructor to answer */
+.icard { background: #F8EFDC; border: 2px solid #8A5A08; border-radius: 10px; padding: 18px 26px 22px; display: flex; flex-direction: column; gap: 10px; }
+.icard .tag { color: #8A5A08; font-weight: 700; }
+.irow { display: grid; grid-template-columns: 46fr 54fr; gap: 32px; align-items: flex-start; }
+.ians { background: #FFFDFC; border: 2px solid #CFC2BE; border-radius: 8px; padding: 14px 18px; min-height: 68px; }
+.ians .ia { font-size: 26px; color: #75615B; }
+.cardslide .who { font-size: 26px; color: #54423E; }
+.cardslide .ians { min-height: 440px; padding: 24px 28px; background: #F8EFDC; border-color: #8A5A08; }
+
+/* proofs, rules, ladders */
+.checks { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 56px; }
+.check { display: grid; grid-template-columns: 32px 64px 1fr; gap: 16px; align-items: flex-start; border-bottom: 2px solid #E6DDDA; padding-bottom: 14px; }
+.check.wide { grid-template-columns: 32px 1fr; }
+.cbox { width: 28px; height: 28px; border: 2px solid #54423E; border-radius: 4px; background: #FFFDFC; margin-top: 4px; }
+.check .cn { font-family: 'Red Hat Mono', 'Courier New', monospace; font-size: 24px; font-weight: 700; color: #A30000; }
+.check .cx { font-size: 26px; }
+.pillars { display: flex; flex-direction: column; }
+.pillar { display: grid; grid-template-columns: 56px 600px 1fr; gap: 24px; align-items: baseline; border-bottom: 2px solid #E6DDDA; padding: 14px 0; }
+.pillar.last { border-bottom: none; }
+.pillar .idx { font-family: 'Red Hat Display', Arial, sans-serif; font-size: 34px; font-weight: 900; color: #CC0000; line-height: 1.2; }
+.pillar .px { font-size: 24px; color: #54423E; }
+.links { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 32px; }
+.lk { background: #F4EFED; border: 2px solid #E6DDDA; border-radius: 10px; padding: 12px 22px 14px; display: flex; flex-direction: column; gap: 2px; }
+.lk .lt { font-family: 'Red Hat Display', Arial, sans-serif; font-size: 26px; font-weight: 700; }
+.lk .lu { font-family: 'Red Hat Mono', 'Courier New', monospace; font-size: 24px; color: #A30000; line-height: 1.3; }
+.lk .ld { font-size: 24px; color: #54423E; line-height: 1.3; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.stat { border-top: 6px solid #CC0000; padding-top: 10px; display: flex; flex-direction: column; gap: 2px; }
+.stat .sn { font-family: 'Red Hat Display', Arial, sans-serif; font-size: 60px; font-weight: 900; line-height: 1.05; }
+.stat .sc { font-size: 24px; color: #54423E; }
+.phases { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+.phase { border: 2px solid #E6DDDA; border-radius: 12px; background: #FFFDFC; display: flex; flex-direction: column; overflow: hidden; }
+.phead { background: #F4EFED; padding: 16px 20px; display: flex; flex-direction: column; gap: 4px; }
+.phead .pw { font-family: 'Red Hat Mono', 'Courier New', monospace; font-size: 24px; color: #75615B; }
+.pbody { padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.pbody .big { font-family: 'Red Hat Display', Arial, sans-serif; font-size: 60px; font-weight: 900; line-height: 1.05; color: #CC0000; }
+.pbody .pt { font-size: 24px; color: #54423E; }
+.pill { font-family: 'Red Hat Mono', 'Courier New', monospace; font-size: 24px; font-weight: 600; border: 2px solid #CFC2BE; border-radius: 40px; padding: 2px 18px; color: #54423E; }
+.pill.s { background: #E7F1F5; border-color: #286C88; color: #286C88; }
+
+/* diagrams: boxes pinned in one host, then connectors, then labels */
+.dg { position: relative; }
+.n { position: absolute; box-sizing: border-box; border: 2px solid #CFC2BE; border-radius: 12px; background: #FFFDFC; padding: 10px 18px; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.n.c { align-items: center; text-align: center; }
+.nt { font-family: 'Red Hat Display', Arial, sans-serif; font-size: 26px; font-weight: 700; line-height: 1.2; color: #1B1211; }
+.ns { font-size: 24px; line-height: 1.25; color: #54423E; }
+.ng { font-family: 'Red Hat Mono', 'Courier New', monospace; font-size: 24px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #A30000; line-height: 1.25; }
+.n.top { justify-content: flex-start; }
+.n.soft { background: #F4EFED; }
+.n.hot { background: #FBEAE8; border-color: #CC0000; }
+.n.steel { background: #E7F1F5; border-color: #286C88; }
+.n.good { background: #E3F2EB; border-color: #1E7A55; }
+.n.amber { background: #F8EFDC; border-color: #8A5A08; }
+.n.ghost { background: #FBF9F8; border: 2px dashed #75615B; }
+.n.ink { background: #1B1211; border-color: #1B1211; }
+.n.ink .nt { color: #FBF9F8; }
+.n.ink .ns { color: #D9CBC6; }
+.n.ink .ng { color: #FF8A7A; }
+.zone { position: absolute; box-sizing: border-box; border: 2px dashed #75615B; border-radius: 14px; padding: 12px 20px; }
+.lab { position: absolute; font-family: 'Red Hat Mono', 'Courier New', monospace; font-size: 24px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: #75615B; line-height: 1.3; }
+.lab.hot { color: #A30000; }
+.lab.c { text-align: center; }
+.txt { position: absolute; font-size: 24px; line-height: 1.35; color: #54423E; }
+.cn { color: #54423E; border-width: 3px; }
+.cn.hot { color: #CC0000; }
+.cn.dash { border-style: dashed; }
+.nrow { display: flex; gap: 16px; }
+.fn { box-sizing: border-box; flex: 1; border: 2px solid #CFC2BE; border-radius: 12px; background: #FFFDFC; padding: 8px 14px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 2px; }
+.fn.steel { background: #E7F1F5; border-color: #286C88; }
+.tag.hot { color: #A30000; }
+.lane { position: absolute; box-sizing: border-box; border: 2px solid #CFC2BE; border-radius: 12px; background: #FFFDFC; padding: 12px 24px; display: grid; grid-template-columns: 400px 1fr; gap: 28px; align-items: center; }
+.lane.hot { background: #FBEAE8; border-color: #CC0000; }
+.lane .lh { display: flex; flex-direction: column; gap: 2px; }
+
+/* the four layers, drawn as real nested boxes */
+.layer { border: 2px solid #CFC2BE; border-radius: 14px; padding: 18px 24px 24px; display: grid; gap: 28px; align-items: center; }
+.layer.l4 { background: #F4EFED; grid-template-columns: 1fr 330px; }
+.layer.l3 { background: #FFFDFC; grid-template-columns: 1fr 300px; }
+.layer.l2 { background: #E7F1F5; border-color: #286C88; grid-template-columns: 1fr 290px; }
+.layer.l1 { background: #FBEAE8; border-color: #CC0000; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.lcol { display: flex; flex-direction: column; gap: 10px; }
+.layer .tag { color: #A30000; font-weight: 700; }
+.layer .lx { font-size: 24px; line-height: 1.35; color: #54423E; }
+
+/* a lab by mouse: one row per step, the moves in order as labels, and the line to read.
+   Each label is a block of its own in a row that wraps: Slides keeps a pill only that way. */
+.uislide { gap: 28px; }
+.uislide .head { gap: 10px; }
+.uislide .body { gap: 16px; flex: 1; justify-content: space-between; }
+.uirows { display: flex; flex-direction: column; gap: 8px; }
+.uirow { display: grid; grid-template-columns: 400px 788px 380px; gap: 24px; align-items: start; background: #FFFDFC; border: 2px solid #E6DDDA; border-radius: 12px; padding: 8px 22px 10px; }
+.uiwhat { display: flex; flex-direction: column; gap: 2px; }
+.uit { font-size: 24px; font-weight: 700; line-height: 1.3; color: #1B1211; }
+.uicmd { font-family: 'Red Hat Mono', 'Courier New', monospace; font-size: 24px; line-height: 1.3; color: #75615B; white-space: nowrap; }
+.uichips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.uistep { display: flex; gap: 8px; align-items: center; }
+.uisep { font-size: 24px; line-height: 36px; color: #75615B; }
+.uichip { font-size: 24px; line-height: 32px; font-weight: 600; padding: 0 10px; border: 2px solid #CFC2BE; border-radius: 8px; background: #FFFFFF; color: #1B1211; white-space: nowrap; }
+.uinav { background: #1B1211; border-color: #1B1211; color: #FBF9F8; }
+.uibtn { background: #286C88; border-color: #286C88; color: #FFFFFF; }
+.uityped { font-family: 'Red Hat Mono', 'Courier New', monospace; font-weight: 500; background: #F8EFDC; border-color: #D9B25E; }
+.uinone { font-size: 24px; line-height: 1.35; color: #54423E; }
+.uiread { display: flex; flex-direction: column; gap: 6px; }
+.uisee { font-size: 24px; line-height: 1.3; color: #1B1211; background: #E3F2EB; border: 2px solid #1E7A55; border-radius: 8px; padding: 2px 12px; overflow-wrap: anywhere; }
+.uikey { display: flex; gap: 10px; align-items: center; }
